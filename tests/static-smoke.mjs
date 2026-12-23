@@ -46,8 +46,8 @@ for (const page of pages) {
 
   // Guard the link-checking expressions with fixtures so escaping regressions are caught.
   const linkFixture = '<a href="#missing" target="_blank"></a>';
-  const fixtureLink = [...linkFixture.matchAll(/<a\\b([^>]*?)\\bhref=["']([^"']+)["']([^>]*)>/gi)][0];
-  if (!fixtureLink || !/\\btarget=["']_blank["']/i.test(fixtureLink[0]) || /\\brel=["'][^"']*noopener/i.test(fixtureLink[0])) {
+  const fixtureLink = [...linkFixture.matchAll(/<a\b([^>]*?)\bhref=["']([^"']+)["']([^>]*)>/gi)][0];
+  if (!fixtureLink || !/\btarget=["']_blank["']/i.test(fixtureLink[0]) || /\brel=["'][^"']*noopener/i.test(fixtureLink[0])) {
     throw new Error("Link validation regex fixture failed");
   }
 
