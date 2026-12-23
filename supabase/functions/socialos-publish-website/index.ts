@@ -107,8 +107,8 @@ Deno.serve(async (req: Request) => {
   const canonical = base + encodeURIComponent(project.slug) + "/index.html";
   const html = renderPage(project, business, canonical);
   const objectPath = project.slug + "/index.html";
-  const { error: uploadError } = await admin.storage.from(bucket).upload(objectPath, new Blob([html], { type: "text/html;charset=utf-8" }), {
-    contentType: "text/html; charset=utf-8", cacheControl: "300", upsert: true,
+  const { error: uploadError } = await admin.storage.from(bucket).upload(objectPath, new Blob([html], { type: "text/html" }), {
+    contentType: "text/html", cacheControl: "300", upsert: true,
   });
   if (uploadError) return json({ error: "Website publishing failed while uploading the page.", detail: uploadError.message }, 502);
 
@@ -123,12 +123,12 @@ Deno.serve(async (req: Request) => {
   const sitemap = '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
     (published || []).map((site: any) => '<url><loc>' + esc(base + encodeURIComponent(site.slug) + '/index.html') + '</loc>' +
       (site.published_at ? '<lastmod>' + new Date(site.published_at).toISOString() + '</lastmod>' : '') + '</url>').join("") + '</urlset>';
-  await admin.storage.from(bucket).upload("sitemap.xml", new Blob([sitemap], { type: "application/xml" }), { contentType: "application/xml", cacheControl: "600", upsert: true });
-  const robots = "User-agent: *\nAllow: /\nSitemap: " + base + "sitemap.xml\n";
-  await admin.storage.from(bucket).upload("robots.txt", new Blob([robots], { type: "text/plain" }), { contentType: "text/plain", cacheControl: "600", upsert: true });
+  const { error: sitemapError } = await admin.storage.from(bucket).upload("sitemap.xml", new Blob([sitemap], { type: "application/xml" }), { contentType: "application/xml", cacheControl: "600", upsert: true });
+  const robots = "User-agent: *\\nAllow: /\\nSitemap: " + base + "sitemap.xml\\n";
+  const { error: robotsError } = await admin.storage.from(bucket).upload("robots.txt", new Blob([robots], { type: "text/plain" }), { contentType: "text/plain", cacheControl: "600", upsert: true });
 
   return json({
-    published: true,
+    published: true,\n    indexing_files_ready: !sitemapError && !robotsError,\n    indexing_warning: sitemapError?.message || robotsError?.message || null,
     url: canonical,
     sitemap_url: base + "sitemap.xml",
     robots_url: base + "robots.txt",
