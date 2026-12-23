@@ -7,6 +7,7 @@ const pages = [
   "index.html",
   "for-businesses.html",
   "marketing-studio.html",
+  "agency-publishing.html",
   "marketplace.html",
   "provider-dashboard.html",
   "admin.html",
