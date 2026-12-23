@@ -74,6 +74,17 @@ Deno.serve(async(req:Request)=>{
   });
   await upsert("global_countries",countries,"country_code");
   const countrySet=new Set(countries.map((c:any)=>c.country_code));
+  const adminRes=await fetch("https://download.geonames.org/export/dump/admin1CodesASCII.txt");
+  if(!adminRes.ok)throw new Error("GeoNames administrative-area download failed: "+adminRes.status);
+  const adminRows=csvRows(strFromU8(new Uint8Array(await adminRes.arrayBuffer())));
+  const regions=adminRows.map(row=>{
+   const parts=(row[0]||"").split(".");
+   const country=parts[0]||"",code=parts.slice(1).join(".");
+   const name=(row[1]||"").trim();
+   if(parts.length<2||!countrySet.has(country)||!code||!name)return null;
+   return {country_code:country,region_code:code,region_name:name,admin_level:"admin1",source:"GeoNames admin1CodesASCII",enabled:true};
+  }).filter(Boolean);
+  await upsert("global_regions",regions,"country_code,region_code");
   const zipRes=await fetch("https://download.geonames.org/export/dump/cities15000.zip");
   if(!zipRes.ok)throw new Error("GeoNames city download failed: "+zipRes.status);
   const files=unzipSync(new Uint8Array(await zipRes.arrayBuffer()));
@@ -99,7 +110,7 @@ Deno.serve(async(req:Request)=>{
   await upsert("global_service_categories",categories,"slug");
   await upsert("global_services",services,"slug");
   await rest("global_catalog_import_log?on_conflict=dataset_key",{method:"POST",headers:{"Prefer":"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({dataset_key:"global-countries-geonames-cities-v1",status:"complete",countries_imported:countries.length,cities_imported:cities.length,services_imported:services.length,source:"REST Countries + GeoNames cities15000",completed_at:new Date().toISOString()})});
-  return new Response(JSON.stringify({status:"complete",countries:countries.length,cities:cities.length,service_categories:categories.length,services:services.length,source:"REST Countries + GeoNames cities15000"}),{headers:cors});
+  return new Response(JSON.stringify({status:"complete",countries:countries.length,regions:regions.length,cities:cities.length,service_categories:categories.length,services:services.length,source:"REST Countries + GeoNames cities15000"}),{headers:cors});
  }catch(e){
   const msg=e instanceof Error?e.message:String(e);
   try{await rest("global_catalog_import_log?on_conflict=dataset_key",{method:"POST",headers:{"Prefer":"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({dataset_key:"global-countries-geonames-cities-v1",status:"failed",error_message:msg})});}catch{}
