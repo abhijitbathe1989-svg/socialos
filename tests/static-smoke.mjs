@@ -82,7 +82,7 @@ for (const page of pages) {
 // The primary landing page must expose accessible skip navigation and a compact responsive menu.
 const homeHtml = fs.readFileSync(path.join(root, "index.html"), "utf8");
 for (const [label, token] of [
-  ["skip link", 'class="skip-link" href="#landing"'],
+  ["skip link", 'class="skip-link" href="#main-content"'],
   ["semantic navigation", '<nav class="primary-nav" aria-label="Main navigation">'],
   ["keyboard focus treatment", ":focus-visible"],
   ["native expandable navigation", '<details class="nav-more">'],
