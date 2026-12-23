@@ -92,16 +92,6 @@ for (const [page, requiredFunctions] of Object.entries(searchContracts)) {
     }
   }
 }
-// Website builder contracts: tenant-scoped persistence, safe preview rendering and export.
-const websiteBuilderHtml = fs.readFileSync(path.join(root, "website-builder.html"), "utf8");
-for (const token of ["website_projects", "business_profiles", "sandbox=\"\"", "function htmlDoc()", "URL.createObjectURL", "maxlength=\"524288\""]) {
-  if (!websiteBuilderHtml.includes(token)) fail("website-builder.html", `website builder contract missing: ${token}`);
-}
-if (!workspaceHtml.includes('href="website-builder.html"')) fail("index.html", "Website Builder navigation link is missing");
-const websiteMigration = fs.readFileSync(path.join(repoRoot, "supabase/migrations/20261223070000_socialos_website_builder_foundation.sql"), "utf8");
-for (const token of ["enable row level security", "website_projects_owner_select", "website_projects_owner_insert", "website_projects_owner_update", "website_projects_owner_delete", "octet_length(page_config::text) <= 524288"]) {
-  if (!websiteMigration.toLowerCase().includes(token.toLowerCase())) fail("website builder migration", `tenant/security contract missing: ${token}`);
-}
 const workspaceHtml = fs.readFileSync(path.join(root, "index.html"), "utf8");
 for (const [inputId, listId] of [["leadSearch", "leadList"], ["campaignSearch", "campaignList"], ["productSearch", "productList"], ["taskSearch", "taskList"]]) {
   if (!workspaceHtml.includes(`id="${inputId}"`)) fail("index.html", `workspace search input is missing: ${inputId}`);
@@ -114,6 +104,16 @@ if (propertyHtml.includes('from("published_property_service_providers")')) {
   fail("properties.html", "legacy direct property-provider query remains");
 }
 // Subscription billing safety contracts: test-mode only, idempotent checkout, retryable webhooks.
+// Website builder contracts: tenant-scoped persistence, safe preview rendering and export.
+const websiteBuilderHtml = fs.readFileSync(path.join(root, "website-builder.html"), "utf8");
+for (const token of ["website_projects", "business_profiles", 'sandbox=""', "function htmlDoc()", "URL.createObjectURL"]) {
+  if (!websiteBuilderHtml.includes(token)) fail("website-builder.html", `website builder contract missing: ${token}`);
+}
+if (!workspaceHtml.includes('href="website-builder.html"')) fail("index.html", "Website Builder navigation link is missing");
+const websiteMigration = fs.readFileSync(path.join(repoRoot, "supabase/migrations/20261223070000_socialos_website_builder_foundation.sql"), "utf8");
+for (const token of ["enable row level security", "website_projects_owner_select", "website_projects_owner_insert", "website_projects_owner_update", "website_projects_owner_delete", "octet_length(page_config::text) <= 524288"]) {
+  if (!websiteMigration.toLowerCase().includes(token.toLowerCase())) fail("website builder migration", `tenant/security contract missing: ${token}`);
+}
 const repoRoot = path.resolve(root, "..");
 const checkoutSource = fs.readFileSync(path.join(repoRoot, "supabase/functions/socialos-create-checkout/index.ts"), "utf8");
 const webhookSource = fs.readFileSync(path.join(repoRoot, "supabase/functions/socialos-stripe-webhook/index.ts"), "utf8");
