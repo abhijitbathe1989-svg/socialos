@@ -48,7 +48,7 @@ for (const file of files) {
   assert.ok(!/sk_live_[A-Za-z0-9]+/.test(source), `live Stripe secret in browser asset: ${path.relative(root, file)}`);
   assert.ok(!/sk-[A-Za-z0-9_-]{20,}/.test(source), `provider secret-like token in browser asset: ${path.relative(root, file)}`);
 }
-const contentWorkspaceMigration = read("supabase/migrations/20261224120000_socialos_content_workspace.sql");
+const contentWorkspaceMigration = read("supabase/migrations/20261223210709_socialos_content_workspace.sql");
 const contentWorkspacePage = read("web/agency-publishing.html");
 const contentGenerator = read("supabase/functions/socialos-content-generate/index.ts");
 for (const token of ["enable row level security", "private.has_business_permission", "private.business_row_owned_by_business", "socialos_approve_content_post", "socialos_schedule_content_post"]) {
