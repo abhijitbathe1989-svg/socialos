@@ -33,6 +33,7 @@ drop policy if exists advertiser_bids_insert_own on public.advertiser_bids;
 create policy advertiser_bids_insert_own on public.advertiser_bids for insert to authenticated with check (owner_id=auth.uid() and private.owns_business(business_id) and status='pending' and exists (select 1 from public.campaigns c where c.id=campaign_id and c.owner_id=auth.uid() and c.business_id=advertiser_bids.business_id and c.status in ('draft','planned')));
 revoke all on public.ad_inventory_slots, public.advertiser_bids from public, anon;
 revoke insert,update,delete on public.ad_inventory_slots from authenticated;
+revoke update,delete on public.advertiser_bids from authenticated;
 grant select on public.ad_inventory_slots to authenticated;
 grant select,insert on public.advertiser_bids to authenticated;
 insert into public.ad_inventory_slots(slot_key,title,surface,placement_type,country_code,currency,floor_cpm) values
