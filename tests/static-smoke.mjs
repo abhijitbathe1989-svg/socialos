@@ -79,6 +79,21 @@ for (const page of pages) {
   for (const id of refs) if (!seen.has(id)) fail(page, `script references missing DOM id: ${id}`);
   console.log(`CHECKED ${page}: ${ids.length} ids, ${inlineIndex} inline scripts, ${refs.size} static DOM references`);
 }
+// Marketing Studio must expose key external catalogue, search and inventory providers.
+const marketingHtml = fs.readFileSync(path.join(root, "marketing-studio.html"), "utf8");
+for (const provider of [
+  "Google Merchant Center", "Google Search Console", "Bing Webmaster Tools",
+  "Yandex Webmaster", "Baidu Search Resource Platform", "Microsoft Advertising",
+  "Amazon Selling Partner API", "Amazon Ads API", "Apple Business Connect",
+  "WooCommerce", "Adobe Commerce / Magento", "Housing.com Developer",
+  "99acres Partner Feed", "Magicbricks Partner Feed", "ERP / POS / Inventory Feed",
+]) {
+  if (!marketingHtml.includes(provider)) fail("marketing-studio.html", `missing integration catalogue entry: ${provider}`);
+}
+const integrationDoc = fs.readFileSync(path.resolve("docs/INTEGRATION_PLATFORM_ROADMAP.md"), "utf8").toLowerCase();
+for (const contract of ["source_updated_at", "synced_at", "dead-letter", "tenant isolation", "check availability", "portal-approved feed"]) {
+  if (!integrationDoc.includes(contract)) fail("docs/INTEGRATION_PLATFORM_ROADMAP.md", `missing integration architecture contract: ${contract}`);
+}
 // Public search surfaces must use the live, server-side search RPCs.
 const searchContracts = {
   "marketplace.html": ["search_marketplace_providers", "search_global_services", "search_global_cities"],
