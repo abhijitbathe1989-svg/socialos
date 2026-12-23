@@ -15,6 +15,7 @@ const pages = [
   "billing.html",
   "presentation.html",
   "website-builder.html",
+  "site.html",
   "discover.html",
 ];
 let failures = 0;
@@ -177,7 +178,7 @@ for (const token of ["status in ('draft','review','published')", "published_at",
   if (!publishMigration.includes(token)) fail("website publishing migration", "publishing schema contract missing: " + token);
 }
 const publishFunction = fs.readFileSync(path.resolve(repoRoot, "supabase/functions/socialos-publish-website/index.ts"), "utf8");
-for (const token of ["auth.getUser()", "project.owner_id !== authData.user.id", "business_profiles", "status", "published_at", "storage.from(bucket).upload", "text/html", "canonical", "application/ld+json", "sitemap.xml", "robots.txt", "Add a business email, phone number or WhatsApp number"]) {
+for (const token of ["auth.getUser()", "project.owner_id !== authData.user.id", "business_profiles", "status", "published_at", "storage.from(bucket).upload", "application/json", "site.html?slug=", "sitemap.xml", "Add a business email, phone number or WhatsApp number"]) {
   if (!publishFunction.includes(token)) fail("website publisher", "publisher security/SEO contract missing: " + token);
 }
 for (const token of ['id="publish"', 'id="phone"', 'id="whatsapp"', 'id="location"', 'id="publishedLink"', 'sb.functions.invoke("socialos-publish-website"', 'function showPublishedLink(p)']) {
