@@ -14,6 +14,7 @@ const pages = [
   "properties.html",
   "billing.html",
   "presentation.html",
+  "website-builder.html",
 ];
 let failures = 0;
 const fail = (page, message) => { failures++; console.error("FAIL", page, message); };
@@ -90,6 +91,16 @@ for (const [page, requiredFunctions] of Object.entries(searchContracts)) {
       fail(page, `live search RPC is not wired: ${functionName}`);
     }
   }
+}
+// Website builder contracts: tenant-scoped persistence, safe preview rendering and export.
+const websiteBuilderHtml = fs.readFileSync(path.join(root, "website-builder.html"), "utf8");
+for (const token of ["website_projects", "business_profiles", "sandbox=\"\"", "function htmlDoc()", "URL.createObjectURL", "maxlength=\"524288\""]) {
+  if (!websiteBuilderHtml.includes(token)) fail("website-builder.html", `website builder contract missing: ${token}`);
+}
+if (!workspaceHtml.includes('href="website-builder.html"')) fail("index.html", "Website Builder navigation link is missing");
+const websiteMigration = fs.readFileSync(path.join(repoRoot, "supabase/migrations/20261223070000_socialos_website_builder_foundation.sql"), "utf8");
+for (const token of ["enable row level security", "website_projects_owner_select", "website_projects_owner_insert", "website_projects_owner_update", "website_projects_owner_delete", "octet_length(page_config::text) <= 524288"]) {
+  if (!websiteMigration.toLowerCase().includes(token.toLowerCase())) fail("website builder migration", `tenant/security contract missing: ${token}`);
 }
 const workspaceHtml = fs.readFileSync(path.join(root, "index.html"), "utf8");
 for (const [inputId, listId] of [["leadSearch", "leadList"], ["campaignSearch", "campaignList"], ["productSearch", "productList"], ["taskSearch", "taskList"]]) {
