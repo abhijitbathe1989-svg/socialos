@@ -85,6 +85,7 @@ Deno.serve(async(req:Request)=>{
    return {country_code:country,region_code:code,region_name:name,admin_level:"admin1",source:"GeoNames admin1CodesASCII",enabled:true};
   }).filter(Boolean);
   await upsert("global_regions",regions,"country_code,region_code");
+  const regionNames=new Map(regions.map((r:any)=>[r.country_code+":"+r.region_code,r.region_name]));
   const zipRes=await fetch("https://download.geonames.org/export/dump/cities15000.zip");
   if(!zipRes.ok)throw new Error("GeoNames city download failed: "+zipRes.status);
   const files=unzipSync(new Uint8Array(await zipRes.arrayBuffer()));
@@ -98,7 +99,7 @@ Deno.serve(async(req:Request)=>{
    if(!countrySet.has(cc)||!name||!Number.isFinite(lat)||!Number.isFinite(lon))continue;
    if(population<50000&&!["PPLC","PPLA","PPLA2","PPLA3"].includes(featureCode))continue;
    const cityType=featureCode==="PPLC"?"capital":featureCode.startsWith("PPLA")?"administrative":"major";
-   const city={country_code:cc,city_name:name,admin_area:admin1||null,featured:population>=500000||cityType==="capital",enabled:true,population,latitude:lat,longitude:lon,city_type:cityType,geoname_id:geonameId,timezone,source:"GeoNames cities15000"};
+   const city={country_code:cc,city_name:name,admin_area:regionNames.get(cc+":"+admin1)||admin1||null,featured:population>=500000||cityType==="capital",enabled:true,population,latitude:lat,longitude:lon,city_type:cityType,geoname_id:geonameId,timezone,source:"GeoNames cities15000"};
    const key=cc+":"+name.toLowerCase(),old=cityMap.get(key);
    if(!old||population>old.population)cityMap.set(key,city);
   }
