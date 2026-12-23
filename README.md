@@ -6,6 +6,8 @@ The current application remains an organic-first revenue workspace for local ser
 
 - Subscription billing lifecycle hardening: [docs/BILLING_LIFECYCLE.md](docs/BILLING_LIFECYCLE.md) documents test-only checkout, idempotency, webhook retry/order handling and the remaining live-launch gates.
 
+- Market-benchmarked pricing, SaaS unit economics, service margins, advertising controls, marketplace take-rate and India tax/compliance gates: [docs/MARKET_BENCHMARKED_PROFITABILITY_STANDARD.md](docs/MARKET_BENCHMARKED_PROFITABILITY_STANDARD.md)
+
 ## Features
 - Supabase email authentication
 - Business workspace setup
