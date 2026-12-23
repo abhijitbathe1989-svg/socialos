@@ -102,7 +102,7 @@ const repoRoot = path.resolve(root, "..");
 const checkoutSource = fs.readFileSync(path.join(repoRoot, "supabase/functions/socialos-create-checkout/index.ts"), "utf8");
 const webhookSource = fs.readFileSync(path.join(repoRoot, "supabase/functions/socialos-stripe-webhook/index.ts"), "utf8");
 const portalSource = fs.readFileSync(path.join(repoRoot, "supabase/functions/socialos-create-portal/index.ts"), "utf8");
-const billingMigration = fs.readFileSync(path.join(repoRoot, "supabase/migrations/20261223050000_harden_subscription_billing_lifecycle.sql"), "utf8");
+const billingMigration = fs.readFileSync(path.join(repoRoot, "supabase/migrations/20261223044405_harden_subscription_billing_lifecycle.sql"), "utf8");
 for (const [label, source, required] of [
   ["checkout", checkoutSource, ['startsWith("sk_test_")', 'startsWith("rk_test_")', "session.livemode !== false", "Idempotency-Key", "idempotency_key", "billing_subscriptions"]],
   ["webhook", webhookSource, ["crypto.subtle.verify", "event.livemode !== false", "priorEvent?.processed_at", "apply_billing_subscription_event", "apply_billing_subscription_status", "checkout.session.async_payment_failed", "checkout.session.expired"]],
