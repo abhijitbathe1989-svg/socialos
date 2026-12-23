@@ -152,7 +152,7 @@ for (const token of ["search_published_products", "search_marketplace_providers"
   if (!discoveryHtml.includes(token)) fail("discover.html", `unified discovery contract missing: ${token}`);
 }
 const websiteStudio = fs.readFileSync(path.resolve(repoRoot, "web/website-builder.html"), "utf8");
-for (const token of ["id=" + '"siteBrief"', "id=" + '"generateStarter"', "function generateStarter()", "function makeStarterSections()", "sandbox=\\\"\\\"", "prefers-reduced-motion", "A live generative AI provider is not connected yet"]) {
+for (const token of ["id=" + '"siteBrief"', "id=" + '"generateStarter"', "function generateStarter()", "function makeStarterSections(", 'sandbox=""', "prefers-reduced-motion", "A live generative AI provider is not connected yet"]) {
   if (!websiteStudio.includes(token)) fail("website-builder.html", "website studio feature or safety contract missing: " + token);
 }
 const productSearchHardening = fs.readFileSync(path.resolve(repoRoot, "supabase/migrations/20261223081000_isolate_public_product_search.sql"), "utf8").toLowerCase();
