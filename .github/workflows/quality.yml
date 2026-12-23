@@ -26,3 +26,5 @@ jobs:
           node-version: 20
       - name: Run static smoke checks
         run: node tests/static-smoke.mjs
+      - name: Run integration and security contract checks
+        run: node tests/integration-contracts.mjs
