@@ -1,0 +1,43 @@
+# SocialOS Agency MVP
+
+## Added in this branch
+- `web/agency-studio.html`: responsive agency workspace preview with Overview, AI Content Studio, Calendar, Clients, Social Accounts, Approvals, Reports and Settings.
+- `supabase/migrations/20261224090000_socialos_agency_content_publishing.sql`: additive brand, account, post, platform-variant, job and attempt schema.
+- `supabase/functions/socialos-content-generate`: authenticated server-side AI generation function.
+- `supabase/functions/socialos-publishing-worker`: secret-protected queue worker scaffold that fails closed until provider adapters are implemented.
+
+## Preview
+Open `web/agency-studio.html` in a browser. It uses sample brands and browser local storage. Drafts can be exported as JSON. It does not need secrets and does not publish anything.
+
+To connect the UI to the Edge Function, inject configuration at runtime through the existing authenticated application session:
+```js
+window.SOCIALOS_CONFIG = {
+  contentEndpoint: "https://YOUR_PROJECT.supabase.co/functions/v1/socialos-content-generate",
+  accessToken: "SHORT_LIVED_USER_ACCESS_TOKEN"
+};
+```
+Never place a service-role key or OpenAI key in browser code.
+
+## Deployment checklist
+1. Review the migration against the live project's tenant/workspace model before applying.
+2. Apply migration to staging first.
+3. Deploy the two Edge Functions.
+4. Set Edge Function secrets: `OPENAI_API_KEY`, optional `OPENAI_MODEL`, `APP_ORIGIN`, `SOCIALOS_WORKER_SECRET`, `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` as required by the runtime.
+5. Schedule the worker from a trusted scheduler and pass the worker secret in the request header.
+
+## Production blockers / safety
+- The migration starts with owner-only `owner_id = auth.uid()` RLS. Integrate this with the existing agency tenant membership model before enabling team/client access.
+- OAuth tokens must remain server-side in Vault or an audited encrypted token store.
+- Provider-specific publishing adapters still need implementation and contract tests for permissions, media constraints, token refresh, rate limits, retries, idempotency and response verification.
+- The worker deliberately does not publish. It marks jobs failed until adapters are ready; never treat OAuth scaffolding as evidence that app review or publishing permission is granted.
+- Require approval of the exact content variant and destination before enqueueing.
+- Add RLS tests, Edge Function tests, tenant-isolation tests and provider sandbox tests before production.
+
+## Rollout
+1. Preview UI and validate workflows.
+2. Deploy schema to staging.
+3. Configure AI and test generated drafts with human review.
+4. Connect a test Facebook Page and Instagram Professional account with approved permissions.
+5. Implement/test Meta publishing adapter.
+6. Add YouTube, LinkedIn and TikTok adapters one at a time.
+7. Enable approvals, scheduling and monitoring only after provider contract tests pass.
