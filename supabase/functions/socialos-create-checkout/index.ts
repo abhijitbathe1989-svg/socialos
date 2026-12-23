@@ -61,7 +61,7 @@ Deno.serve(async (req: Request) => {
       .from("billing_subscriptions")
       .select("status,plan_key,current_period_end")
       .eq("business_id", businessId)
-      .in("status", ["active", "trialing", "past_due", "unpaid"])
+      .in("status", ["active", "trialing", "past_due", "unpaid", "incomplete", "paused"])
       .limit(1)
       .maybeSingle();
 
