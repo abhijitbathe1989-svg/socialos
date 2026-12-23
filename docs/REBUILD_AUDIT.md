@@ -11,7 +11,7 @@
 
 SocialOS has meaningful product foundations: a static multi-page business workspace, Supabase-backed CRM and tenant-aware business workflows, marketplace and property-search surfaces, an admin centre, test-mode Stripe functions, and an initial durable task-queue schema.
 
-It is **not yet a production-ready, fully rebuildable codebase**. The checked-in repository is a static HTML/CSS/JavaScript site, not a React/TypeScript application. Its Supabase Edge Function source is not present in the Git repository, and the migration history in Git does not establish the complete provenance of the current production schema. The connected Supabase project is currently reported as `INACTIVE`; database introspection and advisor checks are unavailable until it is active.
+It is **not yet a production-ready, fully rebuildable codebase**. The checked-in repository is a static HTML/CSS/JavaScript site, not a React/TypeScript application. Its Supabase Edge Function source is not present in the Git repository, and the migration history in Git does not establish the complete provenance of the current production schema. The connected Supabase project was initially reported as `INACTIVE`. Following explicit user approval, a restore request was accepted; the latest status remains `COMING_UP`, so database introspection and advisor checks are still unavailable pending `ACTIVE_HEALTHY`.
 
 No production database, customer records, credentials, billing settings, or deployed functions were modified during this audit.
 
@@ -49,9 +49,9 @@ Documented or observed gaps:
 ## High-priority findings
 
 ### P0 — Production database unavailable for safe schema audit
-Supabase project `mbubkkhpmfkripcycxbw` (`socialos-production`, region `ap-south-1`) reports status `INACTIVE`. Table listing and migration listing fail because the database is not accessible; Supabase security, performance, and health checks report `unavailable`, not clean. Do not interpret unavailable checks as passing.
+Supabase project `mbubkkhpmfkripcycxbw` (`socialos-production`, region `ap-south-1`) was initially `INACTIVE`. The restore request was accepted after user approval, but the latest status is `COMING_UP`; table listing, migration listing, and advisor checks have not yet been completed. Do not interpret unavailable checks as passing.
 
-**Action:** obtain explicit approval before restoring/activating the production project if that operation may incur usage or billing. First inspect the project's current plan and restore implications. Once active, perform read-only schema, migration, RLS, grants, function, and advisor audits before any DDL.
+**Action/status:** user approved restoration. The organization reports the Free plan; a restore-specific price estimate is not exposed by the connected tools, so usage beyond included limits cannot be ruled out. Restore was requested and accepted; latest status `COMING_UP`. Once `ACTIVE_HEALTHY`, perform read-only schema, migration, RLS, grants, function, and advisor audits before any DDL.
 
 ### P0 — Privileged Edge Function source is outside Git
 Eight deployed Edge Functions were enumerated: `socialos-api`, `socialos-create-checkout`, `socialos-stripe-webhook`, `socialos-sales`, `socialos-sales-console`, `socialos-geo-import`, `socialos-global-catalog-import`, and `socialos-site`. Their source is deployed in Supabase but is absent from the repository tree. This creates source-of-truth drift and makes a clean rebuild, code review, reproducible deployment, and rollback difficult.
@@ -64,9 +64,9 @@ The deployed `socialos-global-catalog-import` and `socialos-geo-import` function
 **Action:** make these admin-only operations, validate a real authenticated caller and a server-controlled admin/owner role (not user-editable metadata), add concurrency/idempotency controls and rate limits, and test unauthorized callers. Keep service-role credentials server-side only.
 
 ### P1 — Core schema provenance is incomplete in the repository
-The 22 checked-in migrations cover audit events, property/marketplace additions, search, and the agent queue. They do not show the complete initial CRM/business schema described by the application. The live migration history could not be read while the project is inactive, so it is not yet possible to determine whether foundational schema was applied manually, through an untracked migration history, or from another source.
+The 22 checked-in migrations cover audit events, property/marketplace additions, search, and the agent queue. They do not show the complete initial CRM/business schema described by the application. The live migration history has not yet been read because the restored project is still starting, so it is not yet possible to determine whether foundational schema was applied manually, through an untracked migration history, or from another source.
 
-**Action:** after the project is active, reconcile checked-in migrations against the live migration ledger and schema. Do not replay migrations blindly or reset the database. Create a baseline/provenance record and forward-only migrations only after drift is understood.
+**Action:** once the project reaches `ACTIVE_HEALTHY`, reconcile checked-in migrations against the live migration ledger and schema. Do not replay migrations blindly or reset the database. Create a baseline/provenance record and forward-only migrations only after drift is understood.
 
 ### P1 — Static smoke test has fragile over-escaped link/fragment regular expressions
 The test script validates page existence, duplicate IDs, inline JavaScript syntax, local assets, DOM ID references, and required search RPC names. The link/fragment checks appear to use over-escaped word-boundary patterns (for example `\\b` in regex literals), which can match a literal backslash rather than a word boundary. As a result, some new-tab and fragment checks may not execute as intended.
@@ -147,4 +147,4 @@ Until a reviewed migration plan is approved:
 
 ## Immediate blocker / next required authorization
 
-The production Supabase project is currently `INACTIVE`, so a complete live schema and RLS audit cannot be honestly certified. The code audit and GitHub branch work can continue without touching production data. Before any action that restores the production database or creates a billable Supabase development branch, confirm the cost/permission and the desired environment. No such action has been taken.
+The production Supabase restore request has been accepted with user approval, but the project remains `COMING_UP`; a complete live schema and RLS audit cannot yet be certified. The organization reports the Free plan, but a restore-specific cost estimate was unavailable. No SQL, migrations, data writes, or production configuration changes have been performed. Wait for `ACTIVE_HEALTHY` before read-only database inspection.
