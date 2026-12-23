@@ -14,6 +14,7 @@ const pages = [
   "properties.html",
   "billing.html",
   "presentation.html",
+  "website-builder.html",
 ];
 let failures = 0;
 const fail = (page, message) => { failures++; console.error("FAIL", page, message); };
@@ -104,6 +105,16 @@ if (propertyHtml.includes('from("published_property_service_providers")')) {
 }
 // Subscription billing safety contracts: test-mode only, idempotent checkout, retryable webhooks.
 const repoRoot = path.resolve(root, "..");
+// Website builder contracts: tenant-scoped persistence, safe preview rendering and export.
+const websiteBuilderHtml = fs.readFileSync(path.join(root, "website-builder.html"), "utf8");
+for (const token of ["website_projects", "business_profiles", 'sandbox=""', "function htmlDoc()", "URL.createObjectURL"]) {
+  if (!websiteBuilderHtml.includes(token)) fail("website-builder.html", `website builder contract missing: ${token}`);
+}
+if (!workspaceHtml.includes('href="website-builder.html"')) fail("index.html", "Website Builder navigation link is missing");
+const websiteMigration = fs.readFileSync(path.join(repoRoot, "supabase/migrations/20261223070000_socialos_website_builder_foundation.sql"), "utf8");
+for (const token of ["enable row level security", "website_projects_owner_select", "website_projects_owner_insert", "website_projects_owner_update", "website_projects_owner_delete", "octet_length(page_config::text) <= 524288"]) {
+  if (!websiteMigration.toLowerCase().includes(token.toLowerCase())) fail("website builder migration", `tenant/security contract missing: ${token}`);
+}
 const checkoutSource = fs.readFileSync(path.join(repoRoot, "supabase/functions/socialos-create-checkout/index.ts"), "utf8");
 const webhookSource = fs.readFileSync(path.join(repoRoot, "supabase/functions/socialos-stripe-webhook/index.ts"), "utf8");
 const portalSource = fs.readFileSync(path.join(repoRoot, "supabase/functions/socialos-create-portal/index.ts"), "utf8");
