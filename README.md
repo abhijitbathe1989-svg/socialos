@@ -4,6 +4,8 @@ SocialOS is evolving into a multi-tenant AI Business Operating System that unifi
 
 The current application remains an organic-first revenue workspace for local service businesses; the broader agentic capabilities are a staged roadmap, not all live features.
 
+- Subscription billing lifecycle hardening: [docs/BILLING_LIFECYCLE.md](docs/BILLING_LIFECYCLE.md) documents test-only checkout, idempotency, webhook retry/order handling and the remaining live-launch gates.
+
 ## Features
 - Supabase email authentication
 - Business workspace setup
