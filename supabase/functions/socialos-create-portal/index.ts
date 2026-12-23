@@ -43,7 +43,7 @@ Deno.serve(async (req: Request) => {
     const { data: subscription, error: subscriptionError } = await admin.from("billing_subscriptions")
       .select("stripe_customer_id,status")
       .eq("business_id", businessId)
-      .in("status", ["active", "trialing", "past_due", "unpaid"])
+      .in("status", ["active", "trialing", "past_due", "unpaid", "paused"])
       .order("updated_at", { ascending: false })
       .limit(1)
       .maybeSingle();
