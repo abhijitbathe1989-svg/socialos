@@ -5,6 +5,7 @@ import vm from "node:vm";
 const root = path.resolve("web");
 const pages = [
   "index.html",
+  "for-businesses.html",
   "marketplace.html",
   "provider-dashboard.html",
   "admin.html",
