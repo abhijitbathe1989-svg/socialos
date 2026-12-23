@@ -6,6 +6,7 @@ const root = path.resolve("web");
 const pages = [
   "index.html",
   "for-businesses.html",
+  "marketing-studio.html",
   "marketplace.html",
   "provider-dashboard.html",
   "admin.html",
