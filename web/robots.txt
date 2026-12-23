@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mbubkkhpmfkripcycxbw.supabase.co/storage/v1/object/public/socialos-published-sites/sitemap.xml
