@@ -30,6 +30,13 @@ The database functions `apply_billing_subscription_event` and `apply_billing_sub
 
 The browser creates one request ID per button attempt and keeps it on retry. Reloading the page creates a new attempt.
 
+### `socialos-create-portal`
+
+- Requires a valid Supabase user JWT and verifies business ownership.
+- Uses a test-mode Stripe key only and looks up the Stripe Customer ID from the business subscription record.
+- Creates a Stripe Customer Portal session and returns to the SocialOS billing page.
+- Requires the Stripe test-mode Customer Portal configuration to allow the desired cancellation/payment-method actions.
+
 ### `socialos-stripe-webhook`
 
 - Verifies the Stripe signature with HMAC-SHA256 and a five-minute timestamp tolerance.
@@ -61,16 +68,17 @@ Subscribe only to the event types listed above. Copy the endpoint's signing secr
 2. Verify Checkout completion and all subscription lifecycle events.
 3. Verify failed payment, cancellation, expiry and retry behaviour.
 4. Verify duplicate delivery and out-of-order event behaviour.
-5. Reconcile Stripe test invoices and events against the Supabase records.
-6. Add self-service Customer Portal flows for plan changes, payment methods and cancellation.
-7. Add customer invoice/receipt history and platform admin reconciliation.
-8. Complete GST, invoice, refund, dispute, fraud and privacy review for the operating entity and customer jurisdictions.
-9. Review Stripe Tax settings and active registrations before enabling tax calculation. Enabling automatic tax without an active registration does not make tax collection operational.
-10. Complete a production-readiness review and receive explicit approval before switching any key, product, price or webhook to live mode.
+5. Verify Customer Portal access, payment-method update, cancellation and return navigation.
+6. Reconcile Stripe test invoices and events against the Supabase records.
+7. Confirm Customer Portal configuration supports the desired plan changes, payment methods and cancellation policy.
+8. Add customer invoice/receipt history and platform admin reconciliation.
+9. Complete GST, invoice, refund, dispute, fraud and privacy review for the operating entity and customer jurisdictions.
+10. Review Stripe Tax settings and active registrations before enabling tax calculation. Enabling automatic tax without an active registration does not make tax collection operational.
+11. Complete a production-readiness review and receive explicit approval before switching any key, product, price or webhook to live mode.
 
 ## Known limitations
 
-- No self-service Customer Portal is connected yet.
+- The test-mode Customer Portal Edge Function is included; deployment and Stripe Dashboard portal configuration still require verification.
 - No live billing or tax collection is enabled.
 - No managed advertising budget, campaign media delivery, marketplace commission deduction or provider payout is implemented by this subscription flow.
 - The current checkout blocks a second active subscription rather than implementing plan upgrades/downgrades; that should be handled through the Customer Portal or a separately tested admin workflow.
