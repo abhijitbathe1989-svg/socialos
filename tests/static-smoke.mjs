@@ -150,6 +150,10 @@ const discoveryHtml = fs.readFileSync(path.join(root, "discover.html"), "utf8");
 for (const token of ["search_published_products", "search_marketplace_providers", "search_published_property_listings_v2", "Check availability", "Confirm with agent", "aria-pressed"]) {
   if (!discoveryHtml.includes(token)) fail("discover.html", `unified discovery contract missing: ${token}`);
 }
+const websiteStudio = fs.readFileSync(path.resolve(repoRoot, "web/website-builder.html"), "utf8");
+for (const token of ["id=" + '"siteBrief"', "id=" + '"generateStarter"', "function generateStarter()", "function makeStarterSections()", "sandbox=\\"\\"", "prefers-reduced-motion", "A live generative AI provider is not connected yet"]) {
+  if (!websiteStudio.includes(token)) fail("website-builder.html", "website studio feature or safety contract missing: " + token);
+}
 const productSearchHardening = fs.readFileSync(path.resolve(repoRoot, "supabase/migrations/20261223081000_isolate_public_product_search.sql"), "utf8").toLowerCase();
 for (const token of ["create or replace function private.search_published_products", "security definer", "create or replace function public.search_published_products", "security invoker", "revoke all on function public.search_published_products", "grant execute on function private.search_published_products"]) {
   if (!productSearchHardening.includes(token)) fail("product search isolation migration", "function isolation contract missing: " + token);
