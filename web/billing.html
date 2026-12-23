@@ -38,7 +38,8 @@ async function checkout(plan,btn){
   const {data:{session}}=await sb.auth.getSession();
   if(!session)throw new Error("Your session expired. Sign in again.");
   const interval=$("interval-"+plan).value;
-  const {data,error}=await sb.functions.invoke("socialos-create-checkout",{body:{business_id:$("business").value,plan_key:plan,interval}});
+  btn.dataset.requestId ||= crypto.randomUUID();
+  const {data,error}=await sb.functions.invoke("socialos-create-checkout",{body:{business_id:$("business").value,plan_key:plan,interval,request_id:btn.dataset.requestId}});
   if(error)throw error;
   if(!data?.checkout_url)throw new Error(data?.error||"Checkout URL was not returned.");
   window.location.assign(data.checkout_url);
