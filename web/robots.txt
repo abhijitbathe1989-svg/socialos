@@ -1,6 +1,5 @@
 # SocialOS public business websites
-# The sitemap is generated when the first business website is published.
 User-agent: *
 Allow: /
 
-Sitemap: https://mbubkkhpmfkripcycxbw.supabase.co/storage/v1/object/public/socialos-published-sites/sitemap.xml
+Sitemap: https://mbubkkhpmfkripcycxbw.supabase.co/functions/v1/socialos-publish-website?sitemap=1
