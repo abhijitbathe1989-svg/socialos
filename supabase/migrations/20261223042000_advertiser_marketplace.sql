@@ -30,7 +30,7 @@ create policy ad_inventory_slots_read_authenticated on public.ad_inventory_slots
 drop policy if exists advertiser_bids_select_own on public.advertiser_bids;
 create policy advertiser_bids_select_own on public.advertiser_bids for select to authenticated using (owner_id=auth.uid() and private.owns_business(business_id));
 drop policy if exists advertiser_bids_insert_own on public.advertiser_bids;
-create policy advertiser_bids_insert_own on public.advertiser_bids for insert to authenticated with check (owner_id=auth.uid() and private.owns_business(business_id) and status='pending' and exists (select 1 from public.campaigns c where c.id=campaign_id and c.owner_id=auth.uid() and c.business_id=advertiser_bids.business_id and c.status in ('draft','planned')));
+create policy advertiser_bids_insert_own on public.advertiser_bids for insert to authenticated with check (owner_id=auth.uid() and private.owns_business(business_id) and status='pending' and exists (select 1 from public.campaigns c join public.ad_inventory_slots s on s.id=slot_id where c.id=campaign_id and c.owner_id=auth.uid() and c.business_id=advertiser_bids.business_id and c.status in ('draft','planned') and s.active and bid_cpm>=s.floor_cpm and (c.country_code='GLOBAL' or s.country_code='GLOBAL' or c.country_code=s.country_code)));
 revoke all on public.ad_inventory_slots, public.advertiser_bids from public, anon;
 revoke insert,update,delete on public.ad_inventory_slots from authenticated;
 revoke update,delete on public.advertiser_bids from authenticated;
