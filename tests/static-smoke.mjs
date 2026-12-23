@@ -159,5 +159,9 @@ const apiSource = fs.readFileSync(path.resolve(repoRoot, "supabase/functions/soc
 for (const token of ["catalogueType", "catalogue_type", "is_published:publish", "image_url"]) {
   if (!apiSource.includes(token)) fail("socialos-api", "product publishing API contract missing: " + token);
 }
+const hardenedProductSearch = fs.readFileSync(path.resolve(repoRoot, "supabase/migrations/20261223080500_harden_public_product_search.sql"), "utf8").toLowerCase();
+for (const token of ["security definer", "set search_path = ''", "revoke all on function public.search_published_products", "grant execute on function public.search_published_products", "p.catalogue_type = 'product'", "p.is_published = true", "p.is_active = true"]) {
+  if (!hardenedProductSearch.includes(token)) fail("public product search migration", "public RPC hardening contract missing: " + token);
+}
 if (failures) { console.error("\\n" + failures + " smoke-check failure(s)"); process.exit(1); }
 console.log("\\nSocialOS static smoke checks passed for " + pages.length + " pages.");
