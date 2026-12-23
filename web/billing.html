@@ -5,6 +5,7 @@
 <section class="hero"><div class="pill">TEST MODE · INR CATALOGUE</div><h1>Choose a plan for your business.</h1><p class="muted">Plans are currently configured for test transactions only. No live payments or production subscriptions are enabled.</p></section>
 <div id="message" class="notice">Checking your sign-in and business workspaces…</div>
 <div id="businessWrap" class="card hidden"><div class="field"><label for="business">Business workspace</label><select id="business"></select></div><p class="small muted">The subscription is attached to the selected business, not just your login.</p></div>
+<div id="subscriptionWrap" class="card hidden" style="margin-top:16px"><div class="row"><div><strong id="subscriptionPlan">Current plan</strong><div class="small muted" id="subscriptionStatus"></div></div><div class="row"><button id="manageSubscription">Manage subscription</button><button id="resumeCheckout" class="hidden">Resume test checkout</button></div></div><p class="small muted" id="subscriptionPeriod"></p></div>
 <div id="plans" class="grid" style="margin-top:16px"></div>
 <div class="notice">Suggested launch pricing, not yet validated by customer research: Starter ₹999/month, Growth ₹2,999/month, Pro ₹7,999/month. Annual pricing is modelled as 10 months paid for 12 months. Prices are test-mode catalog entries only. Review tax treatment and local pricing before any live launch.</div>
 <footer class="foot">Stripe-hosted Checkout · Supabase tenant access · Webhook-confirmed subscription state. This page does not grant plan entitlements until Stripe events are verified and processed.</footer>
@@ -29,7 +30,45 @@ async function init(){
  if(!plans?.length){message("Plan catalogue is empty. Contact the platform administrator.","error");return;}
  $("plans").innerHTML=plans.map((p,i)=>'<article class="card" style="'+(i===1?'border-color:var(--mint)':'')+'"><div class="pill">'+escapeHtml(p.plan_name.toUpperCase())+'</div><h2>'+escapeHtml(p.plan_name)+'</h2><div class="price">'+money(p.monthly_amount_minor)+'<span class="small muted"> / month</span></div><p class="muted">'+escapeHtml(p.description)+'</p><div class="field"><label>Billing interval</label><select id="interval-'+p.plan_key+'"><option value="month">Monthly · '+money(p.monthly_amount_minor)+'</option><option value="year">Annual · '+money(p.annual_amount_minor)+' total</option></select></div><button data-plan="'+p.plan_key+'" class="checkout" style="width:100%">Continue to test checkout</button></article>').join("");
  document.querySelectorAll(".checkout").forEach(btn=>btn.addEventListener("click",()=>checkout(btn.dataset.plan,btn)));
- message("Signed in as "+session.user.email+". Select a business and continue to Stripe test checkout.","ok");
+ $("business").addEventListener("change",loadSubscriptionState);
+ $("manageSubscription").addEventListener("click",openSubscriptionPortal);
+ await loadSubscriptionState();
+}
+async function loadSubscriptionState(){
+ const businessId=$("business").value;
+ const {data:sub,error}=await sb.from("billing_subscriptions").select("plan_key,status,current_period_end,cancel_at_period_end")
+  .eq("business_id",businessId).in("status",["active","trialing","past_due","unpaid","incomplete","paused"])
+  .order("updated_at",{ascending:false}).limit(1).maybeSingle();
+ if(error){message("Could not load subscription status: "+error.message,"error");return;}
+ if(sub){
+  $("subscriptionWrap").classList.remove("hidden");
+  $("plans").classList.add("hidden");
+  $("subscriptionPlan").textContent="SocialOS "+sub.plan_key.charAt(0).toUpperCase()+sub.plan_key.slice(1);
+  $("subscriptionStatus").textContent="Status: "+sub.status.replaceAll("_"," ");
+  $("subscriptionPeriod").textContent=(sub.cancel_at_period_end?"Scheduled to cancel":"Current period ends")+": "+(sub.current_period_end?new Date(sub.current_period_end).toLocaleDateString("en-IN",{dateStyle:"medium",timeZone:"Asia/Kolkata"}):"Not available");
+  $("manageSubscription").classList.toggle("hidden",sub.status==="incomplete");
+  $("resumeCheckout").classList.add("hidden");
+  if(sub.status==="incomplete"){
+   const {data:pending}=await sb.from("socialos_checkout_sessions").select("checkout_url").eq("business_id",businessId).eq("status","pending").order("created_at",{ascending:false}).limit(1).maybeSingle();
+   if(pending?.checkout_url){$("resumeCheckout").classList.remove("hidden");$("resumeCheckout").onclick=()=>window.location.assign(pending.checkout_url);}
+   message("A test checkout is still pending. Resume it or wait for it to expire before starting another subscription.","ok");
+  }else{
+   message("Your business has an existing subscription. Manage it securely through Stripe.","ok");
+  }
+ }else{
+  $("subscriptionWrap").classList.add("hidden");
+  $("plans").classList.remove("hidden");
+  message("Signed in. Choose a test-mode plan for this business workspace.","ok");
+ }
+}
+async function openSubscriptionPortal(){
+ const btn=$("manageSubscription");btn.disabled=true;btn.textContent="Opening secure portal…";
+ try{
+  const {data,error}=await sb.functions.invoke("socialos-create-portal",{body:{business_id:$("business").value}});
+  if(error)throw error;
+  if(!data?.portal_url)throw new Error(data?.error||"Customer Portal URL was not returned.");
+  window.location.assign(data.portal_url);
+ }catch(e){message(e.message||"Unable to open subscription management.","error");btn.disabled=false;btn.textContent="Manage subscription";}
 }
 function escapeHtml(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 async function checkout(plan,btn){
@@ -38,7 +77,8 @@ async function checkout(plan,btn){
   const {data:{session}}=await sb.auth.getSession();
   if(!session)throw new Error("Your session expired. Sign in again.");
   const interval=$("interval-"+plan).value;
-  const {data,error}=await sb.functions.invoke("socialos-create-checkout",{body:{business_id:$("business").value,plan_key:plan,interval}});
+  btn.dataset.requestId ||= crypto.randomUUID();
+  const {data,error}=await sb.functions.invoke("socialos-create-checkout",{body:{business_id:$("business").value,plan_key:plan,interval,request_id:btn.dataset.requestId}});
   if(error)throw error;
   if(!data?.checkout_url)throw new Error(data?.error||"Checkout URL was not returned.");
   window.location.assign(data.checkout_url);
