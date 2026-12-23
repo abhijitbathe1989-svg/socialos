@@ -1,8 +1,13 @@
 -- Public product catalogue with explicit owner publishing and conservative stock freshness.
 alter table public.products
   add column if not exists currency char(3) not null default 'INR',
+  add column if not exists catalogue_type text not null default 'service',
   add column if not exists is_published boolean not null default false,
   add column if not exists availability_updated_at timestamptz;
+
+alter table public.products
+  add constraint products_catalogue_type_check check (catalogue_type in ('product','service')) not valid;
+alter table public.products validate constraint products_catalogue_type_check;
 
 alter table public.products
   add constraint products_currency_iso3_check
@@ -66,7 +71,7 @@ select
   availability_updated_at,
   updated_at
 from public.products
-where is_published = true and is_active = true;
+where catalogue_type = 'product' and is_published = true and is_active = true;
 
 grant select on public.published_products to anon, authenticated;
 
