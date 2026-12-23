@@ -91,6 +91,11 @@ for (const [page, requiredFunctions] of Object.entries(searchContracts)) {
     }
   }
 }
+const workspaceHtml = fs.readFileSync(path.join(root, "index.html"), "utf8");
+for (const [inputId, listId] of [["leadSearch", "leadList"], ["campaignSearch", "campaignList"], ["productSearch", "productList"], ["taskSearch", "taskList"]]) {
+  if (!workspaceHtml.includes(`id="${inputId}"`)) fail("index.html", `workspace search input is missing: ${inputId}`);
+  if (!workspaceHtml.includes(`bindListSearch("${inputId}","${listId}")`)) fail("index.html", `workspace search is not wired to ${listId}`);
+}
 const marketplaceHtml = fs.readFileSync(path.join(root, "marketplace.html"), "utf8");
 if (marketplaceHtml.includes(".limit(500)")) fail("marketplace.html", "legacy capped client-side provider search remains");
 const propertyHtml = fs.readFileSync(path.join(root, "properties.html"), "utf8");
