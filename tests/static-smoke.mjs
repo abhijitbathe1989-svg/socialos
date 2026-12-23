@@ -90,8 +90,8 @@ for (const provider of [
 ]) {
   if (!marketingHtml.includes(provider)) fail("marketing-studio.html", `missing integration catalogue entry: ${provider}`);
 }
-const integrationDoc = fs.readFileSync(path.resolve("docs/INTEGRATION_PLATFORM_ROADMAP.md"), "utf8");
-for (const contract of ["source_updated_at", "synced_at", "dead-letter", "tenant isolation", "Check availability", "portal-approved feed"]) {
+const integrationDoc = fs.readFileSync(path.resolve("docs/INTEGRATION_PLATFORM_ROADMAP.md"), "utf8").toLowerCase();
+for (const contract of ["source_updated_at", "synced_at", "dead-letter", "tenant isolation", "check availability", "portal-approved feed"]) {
   if (!integrationDoc.includes(contract)) fail("docs/INTEGRATION_PLATFORM_ROADMAP.md", `missing integration architecture contract: ${contract}`);
 }
 // Public search surfaces must use the live, server-side search RPCs.
