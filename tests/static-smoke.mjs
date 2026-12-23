@@ -101,15 +101,18 @@ if (propertyHtml.includes('from("published_property_service_providers")')) {
 const repoRoot = path.resolve(root, "..");
 const checkoutSource = fs.readFileSync(path.join(repoRoot, "supabase/functions/socialos-create-checkout/index.ts"), "utf8");
 const webhookSource = fs.readFileSync(path.join(repoRoot, "supabase/functions/socialos-stripe-webhook/index.ts"), "utf8");
+const portalSource = fs.readFileSync(path.join(repoRoot, "supabase/functions/socialos-create-portal/index.ts"), "utf8");
 const billingMigration = fs.readFileSync(path.join(repoRoot, "supabase/migrations/20261223050000_harden_subscription_billing_lifecycle.sql"), "utf8");
 for (const [label, source, required] of [
   ["checkout", checkoutSource, ['startsWith("sk_test_")', 'startsWith("rk_test_")', "session.livemode !== false", "Idempotency-Key", "idempotency_key", "billing_subscriptions"]],
   ["webhook", webhookSource, ["crypto.subtle.verify", "event.livemode !== false", "priorEvent?.processed_at", "apply_billing_subscription_event", "apply_billing_subscription_status", "checkout.session.async_payment_failed", "checkout.session.expired"]],
+  ["customer portal", portalSource, ['startsWith("sk_test_")', 'startsWith("rk_test_")', "billing_portal/sessions", "portal.livemode !== false"]],
   ["billing migration", billingMigration, ["drop constraint if exists billing_subscriptions_stripe_customer_id_key", "socialos_checkout_sessions_idempotency_key_uidx", "apply_billing_subscription_event", "apply_billing_subscription_status", "to service_role"]],
 ]) {
   for (const token of required) if (!source.includes(token)) fail(label, `required billing safety contract missing: ${token}`);
 }
 const billingPage = fs.readFileSync(path.join(root, "billing.html"), "utf8");
 if (!billingPage.includes("request_id:btn.dataset.requestId")) fail("billing.html", "checkout request idempotency key is not sent by the client");
+if (!billingPage.includes("socialos-create-portal") || !billingPage.includes("resumeCheckout")) fail("billing.html", "subscription management or pending-checkout recovery UI is missing");
 if (failures) { console.error(`\n${failures} smoke-check failure(s)`); process.exit(1); }
 console.log(`\nSocialOS static smoke checks passed for ${pages.length} pages.`);
