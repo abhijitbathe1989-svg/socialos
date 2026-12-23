@@ -12,38 +12,40 @@ const checkout = read("supabase/functions/socialos-create-checkout/index.ts");
 const webhook = read("supabase/functions/socialos-stripe-webhook/index.ts");
 const webRoot = path.join(root, "web");
 
-assert.match(queue, /alter table public\\.agent_tasks enable row level security/i);
-assert.match(queue, /revoke all on table public\\.agent_tasks from public, anon, authenticated/i);
-assert.match(queue, /grant all on table public\\.agent_tasks to service_role/i);
-assert.match(queue, /for update skip locked/i);
-assert.match(queue, /idempotency_key/i);
-assert.match(deny, /create policy[\\s\\S]*?for all[\\s\\S]*?to authenticated[\\s\\S]*?using \\(false\\)[\\s\\S]*?with check \\(false\\)/i,
-  "explicit deny-all authenticated queue policy missing");
+for (const required of [
+  "alter table public.agent_tasks enable row level security",
+  "revoke all on table public.agent_tasks from public, anon, authenticated",
+  "grant all on table public.agent_tasks to service_role",
+  "for update skip locked",
+  "idempotency_key"
+]) assert.ok(queue.toLowerCase().includes(required), `agent queue control missing: ${required}`);
 
+for (const required of ["create policy", "for all", "to authenticated", "using (false)", "with check (false)"]) {
+  assert.ok(deny.toLowerCase().includes(required), `deny-all queue policy clause missing: ${required}`);
+}
 for (const capability of ["Text generation", "Vision and image understanding", "Speech recognition", "Speech generation", "Video understanding", "Embeddings", "Reranking", "OCR/document parsing", "Forecasting/optimisation", "Moderation/safety"]) {
   assert.ok(aiDoc.includes(capability), `AI capability catalogue missing: ${capability}`);
 }
-assert.match(aiDoc, /browser must never call a model provider/i);
-assert.match(aiDoc, /human control/i);
-
-assert.match(website, /sandbox=/i);
-assert.match(website, /website_projects/);
-assert.match(checkout, /sk_test_|rk_test_/, "checkout must remain test-mode only");
-assert.match(webhook, /crypto\\.subtle\\.verify/);
+assert.ok(aiDoc.toLowerCase().includes("browser must never call a model provider"));
+assert.ok(aiDoc.toLowerCase().includes("human control"));
+assert.ok(website.includes("sandbox="), "website preview must be sandboxed");
+assert.ok(website.includes("website_projects"), "website drafts must use tenant-scoped persistence");
+assert.ok(checkout.includes("sk_test_") && checkout.includes("rk_test_"), "checkout must remain test-mode only");
+assert.ok(webhook.includes("crypto.subtle.verify"), "Stripe webhook signature verification missing");
 
 const files = [];
 function walk(dir) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const file = path.join(dir, entry.name);
     if (entry.isDirectory()) walk(file);
-    else if (/\\.(?:html|js|mjs|ts)$/.test(entry.name)) files.push(file);
+    else if ([".html", ".js", ".mjs", ".ts"].includes(path.extname(file))) files.push(file);
   }
 }
 walk(webRoot);
 for (const file of files) {
   const source = fs.readFileSync(file, "utf8");
-  assert.doesNotMatch(source, /\\bservice_role\\b/i, `service-role reference in browser asset: ${path.relative(root, file)}`);
-  assert.doesNotMatch(source, /sk_live_[A-Za-z0-9]+/);
-  assert.doesNotMatch(source, /sk-[A-Za-z0-9_-]{20,}/);
+  assert.ok(!source.toLowerCase().includes("service_role"), `service-role reference in browser asset: ${path.relative(root, file)}`);
+  assert.ok(!/sk_live_[A-Za-z0-9]+/.test(source), `live Stripe secret in browser asset: ${path.relative(root, file)}`);
+  assert.ok(!/sk-[A-Za-z0-9_-]{20,}/.test(source), `provider secret-like token in browser asset: ${path.relative(root, file)}`);
 }
 console.log(`Integration/security contract checks passed: queue controls, AI architecture, website preview, test-only billing and ${files.length} browser assets scanned.`);
