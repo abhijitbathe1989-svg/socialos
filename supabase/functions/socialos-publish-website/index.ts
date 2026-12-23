@@ -1,9 +1,9 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const cors = {
-  "Access-Control-Allow-Origin": "https://abhijitbathe1989-svg.github.io",
+  "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
   "Vary": "Origin",
 };
 const bucket = "socialos-published-sites";
@@ -74,6 +74,8 @@ Deno.serve(async (req: Request) => {
     }
     const slug = params.get("slug") || "";
     if (!slugOk(slug)) return new Response("Not found", { status: 404, headers: { "Content-Type": "text/plain", "X-Robots-Tag": "noindex" } });
+    const { data: publishedRow } = await admin.from("website_projects").select("slug").eq("slug", slug).eq("status", "published").maybeSingle();
+    if (!publishedRow) return new Response("Website not found", { status: 404, headers: { "Content-Type": "text/plain", "X-Robots-Tag": "noindex" } });
     const { data: file, error } = await admin.storage.from(bucket).download(slug + "/site.json");
     if (error || !file) return new Response("Website not found", { status: 404, headers: { "Content-Type": "text/plain", "X-Robots-Tag": "noindex" } });
     let doc: Record<string, any>;
@@ -119,7 +121,7 @@ Deno.serve(async (req: Request) => {
   if (collision) return json({ error: "That public website address is already in use. Change the website slug and try again." }, 409);
 
   const publishedAt = new Date().toISOString();
-  const publicUrl = siteOrigin + "/site.html?slug=" + encodeURIComponent(project.slug);
+  const publicUrl = siteOrigin + "?slug=" + encodeURIComponent(project.slug);
   const publicDocument = {
     version: 1,
     slug: project.slug,
@@ -165,20 +167,14 @@ Deno.serve(async (req: Request) => {
     return json({ error: "The page data was uploaded but the publication record could not be saved.", detail: updateError.message }, 502);
   }
 
-  const { data: published } = await admin.from("website_projects").select("slug,published_at").eq("status", "published").order("published_at", { ascending: false }).limit(500);
-  const sitemap = '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
-    (published || []).map((site: any) => {
-      const loc = siteOrigin + "/site.html?slug=" + encodeURIComponent(site.slug);
-      return "<url><loc>" + escXml(loc) + "</loc>" + (site.published_at ? "<lastmod>" + new Date(site.published_at).toISOString() + "</lastmod>" : "") + "</url>";
-    }).join("") + "</urlset>";
-  const { error: sitemapError } = await admin.storage.from(bucket).upload("sitemap.xml", new Blob([sitemap], { type: "application/xml" }), { contentType: "application/xml", cacheControl: "600", upsert: true });
+
 
   return json({
     published: true,
     url: publicUrl,
-    sitemap_url: url.replace(/\/$/, "") + "/storage/v1/object/public/" + bucket + "/sitemap.xml",
-    indexing_files_ready: !sitemapError,
-    indexing_warning: sitemapError?.message || null,
+    sitemap_url: siteOrigin + "?sitemap=1",
+    indexing_files_ready: true,
+    indexing_warning: null,
     notice: "Your business website is live on SocialOS Pages. The page includes a crawlable URL, dynamic title and description, canonical metadata and Organization structured data. Submit the sitemap to Google Search Console and Bing Webmaster Tools; indexing and rankings are not guaranteed.",
   });
 });
