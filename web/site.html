@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f4f6fb">
+<title>Business website — SocialOS</title>
+<meta name="description" content="A business website published with SocialOS.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="preconnect" href="https://mbubkkhpmfkripcycxbw.supabase.co">
+<style>
+:root{color-scheme:light;--bg:#f6f7fb;--fg:#182033;--accent:#6657f5;--panel:#fff;--muted:#69758c;--line:#e6e9f1}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}.wrap{max-width:1100px;margin:auto;padding:24px 22px}.brand{font-size:14px;font-weight:850;letter-spacing:.2px}.hero{padding:88px 0 64px}.eyebrow{font-size:12px;font-weight:850;letter-spacing:1.8px;text-transform:uppercase;color:var(--accent)}h1{font-size:clamp(38px,7vw,76px);line-height:1.04;letter-spacing:-2px;max-width:900px;margin:14px 0}h2{font-size:clamp(22px,3vw,30px);line-height:1.2;letter-spacing:-.5px;margin:0 0 12px}.lead{font-size:clamp(17px,2.2vw,21px);max-width:760px;color:var(--muted);white-space:pre-line}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}.button{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:11px 17px;border-radius:11px;background:var(--accent);color:white;text-decoration:none;font-weight:750}.button.secondary{background:transparent;color:var(--fg);border:1px solid var(--line)}.sections{display:grid;gap:14px}.section{padding:clamp(22px,4vw,34px);border:1px solid var(--line);border-radius:18px;background:var(--panel);box-shadow:0 8px 28px rgba(24,32,51,.045)}.section p{margin:0;color:var(--muted);white-space:pre-line}.location{margin-top:20px;color:var(--muted)}footer{margin-top:44px;padding:24px 0;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}.state{max-width:650px;margin:16vh auto;padding:24px;background:var(--panel);border:1px solid var(--line);border-radius:18px}.state h1{font-size:28px;letter-spacing:-.5px}.state p{color:var(--muted)}@media(max-width:600px){.wrap{padding:18px 16px}.hero{padding:58px 0 42px}}
+</style>
+</head>
+<body>
+<div id="app" class="wrap">
+<header class="brand">SOCIALOS BUSINESS</header>
+<main>
+<section class="hero">
+<div id="industry" class="eyebrow">BUSINESS</div>
+<h1 id="headline">Loading website…</h1>
+<p id="intro" class="lead">Please wait while the published business website loads.</p>
+<div id="actions" class="actions"></div>
+<p id="location" class="location"></p>
+</section>
+<div id="sections" class="sections"></div>
+</main>
+<footer id="footer">Published with SocialOS</footer>
+</div>
+<script>
+const STORAGE="https://mbubkkhpmfkripcycxbw.supabase.co/storage/v1/object/public/socialos-published-sites/";
+const palettes={midnight:["#0b1220","#f5f7fb","#82e7c3","#142239","#2a3d58"],light:["#f6f8fb","#152033","#176b54","#fff","#e5e9f2"],forest:["#10231d","#f1fff8","#a5e6c1","#18372b","#365b48"],royal:["#17152e","#faf8ff","#b7a6ff","#282448","#514b78"]};
+const $=id=>document.getElementById(id);
+function meta(name,content,property=false){const selector=property?'meta[property="'+name+'"]':'meta[name="'+name+'"]';let el=document.head.querySelector(selector);if(!el){el=document.createElement("meta");el.setAttribute(property?"property":"name",name);document.head.appendChild(el)}el.content=content}
+function link(rel,href){let el=document.head.querySelector('link[rel="'+rel+'"]');if(!el){el=document.createElement("link");el.rel=rel;document.head.appendChild(el)}el.href=href}
+function addContact(label,href){const a=document.createElement("a");a.className="button";a.href=href;a.textContent=label;if(href.startsWith("https://")){a.target="_blank";a.rel="noopener noreferrer"}$("actions").appendChild(a)}
+function showError(message){$("app").innerHTML='<section class="state"><h1>Website unavailable</h1><p></p><a class="button" href="./index.html">Go to SocialOS</a></section>';$("app").querySelector("p").textContent=message;document.title="Website unavailable — SocialOS";meta("robots","noindex,nofollow")}
+async function boot(){
+ const slug=new URLSearchParams(location.search).get("slug")||"";
+ if(!/^[a-z0-9](?:[a-z0-9-]{0,78}[a-z0-9])?$/.test(slug)){showError("This website address is invalid.");return}
+ let response;try{response=await fetch(STORAGE+encodeURIComponent(slug)+"/site.json",{headers:{"Accept":"application/json"}})}catch{showError("The website could not be reached. Please try again.");return}
+ if(!response.ok){showError(response.status===404?"This website has not been published or is no longer available.":"The website could not be loaded right now.");return}
+ let data;try{data=await response.json()}catch{showError("The published website data is invalid.");return}
+ if(data.version!==1||data.slug!==slug||!data.business||!data.page_config){showError("The published website data is incomplete.");return}
+ const business=data.business,c=data.page_config,seo=data.seo||{},palette=palettes[c.theme]||palettes.light;
+ ["--bg","--fg","--accent","--panel","--line"].forEach((key,i)=>document.documentElement.style.setProperty(key,palette[i]));
+ const title=seo.title||c.title||business.name||"Business website",description=seo.description||c.intro||business.description||"";
+ document.title=title;meta("description",description);meta("robots","index,follow,max-image-preview:large");meta("og:title",title,true);meta("og:description",description,true);meta("og:type","website",true);meta("og:url",data.public_url||location.href,true);meta("twitter:card","summary");
+ link("canonical",data.public_url||location.href);
+ $("industry").textContent=business.industry||"BUSINESS";$("headline").textContent=c.headline||business.name||title;$("intro").textContent=c.intro||business.description||"";
+ const email=String(c.email||"").trim(),phone=String(c.phone||"").replace(/[^+0-9]/g,""),whatsapp=String(c.whatsapp||c.phone||"").replace(/\D/g,"");
+ if(email&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))addContact(c.cta||"Email us","mailto:"+encodeURIComponent(email));
+ if(phone)addContact("Call us","tel:"+phone);
+ if(whatsapp.length>=8)addContact("WhatsApp","https://wa.me/"+whatsapp);
+ $("location").textContent=c.location||"";
+ const fragment=document.createDocumentFragment();
+ for(const item of (Array.isArray(c.sections)?c.sections:[]).slice(0,30)){
+  if(!item||(!item.title&&!item.body))continue;
+  const section=document.createElement("section");section.className="section";
+  const heading=document.createElement("h2");heading.textContent=String(item.title||"").slice(0,100);section.appendChild(heading);
+  const body=document.createElement("p");body.textContent=String(item.body||"").slice(0,1200);section.appendChild(body);fragment.appendChild(section);
+ }
+ $("sections").appendChild(fragment);
+ $("footer").textContent=[business.name,email,phone].filter(Boolean).join(" · ")+" · Published with SocialOS";
+ const schema={"@context":"https://schema.org","@type":"Organization","name":business.name,"url":data.public_url||location.href,"description":description,"email":email||undefined,"telephone":phone||undefined,"address":c.location||undefined};
+ const script=document.createElement("script");script.type="application/ld+json";script.textContent=JSON.stringify(schema).replace(/</g,"\\u003c");document.head.appendChild(script);
+}
+boot();
+</script>
+</body>
+</html>
