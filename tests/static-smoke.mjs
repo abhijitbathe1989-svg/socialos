@@ -146,9 +146,6 @@ for (const [label, source, required] of [
 const billingPage = fs.readFileSync(path.join(root, "billing.html"), "utf8");
 if (!billingPage.includes("request_id:btn.dataset.requestId")) fail("billing.html", "checkout request idempotency key is not sent by the client");
 if (!billingPage.includes("socialos-create-portal") || !billingPage.includes("resumeCheckout")) fail("billing.html", "subscription management or pending-checkout recovery UI is missing");
-if (failures) { console.error(`\n${failures} smoke-check failure(s)`); process.exit(1); }
-console.log(`\nSocialOS static smoke checks passed for ${pages.length} pages.`);
-
 const discoveryHtml = fs.readFileSync(path.join(root, "discover.html"), "utf8");
 for (const token of ["search_published_products", "search_marketplace_providers", "search_published_property_listings_v2", "Check availability", "Confirm with agent", "aria-pressed"]) {
   if (!discoveryHtml.includes(token)) fail("discover.html", `unified discovery contract missing: ${token}`);
@@ -158,3 +155,9 @@ for (const token of ["is_published boolean not null default false", "security_in
   if (!productMigration.toLowerCase().includes(token.toLowerCase())) fail("product catalogue migration", `public catalogue security contract missing: ${token}`);
 }
 if (!workspaceHtml.includes('href="discover.html"')) fail("index.html", "Unified public catalogue navigation link is missing");
+const apiSource = fs.readFileSync(path.resolve(repoRoot, "supabase/functions/socialos-api/index.ts"), "utf8");
+for (const token of ["catalogueType", "catalogue_type", "is_published:publish", "image_url"]) {
+  if (!apiSource.includes(token)) fail("socialos-api", "product publishing API contract missing: " + token);
+}
+if (failures) { console.error("\\n" + failures + " smoke-check failure(s)"); process.exit(1); }
+console.log("\\nSocialOS static smoke checks passed for " + pages.length + " pages.");
