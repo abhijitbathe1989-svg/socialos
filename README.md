@@ -10,7 +10,7 @@ The current application remains an organic-first revenue workspace for local ser
 
 - Deployed Supabase Edge Function source is version-controlled under `supabase/functions/`; see [docs/EDGE_FUNCTION_DEPLOYMENT_INVENTORY.md](docs/EDGE_FUNCTION_DEPLOYMENT_INVENTORY.md) for the deployment snapshot and release controls.
 
-## Features
+## Website Builder (draft foundation)\n- Open `/website-builder.html` from the SocialOS workspace to create business, portfolio, storefront, booking, restaurant, agency, professional-services, landing-page, blog and property-site drafts.\n- Includes a structured section editor, live desktop/tablet/mobile preview, SEO fields, tenant-scoped draft persistence and static HTML export.\n- Draft persistence is gated by the accompanying `website_projects` migration. Public hosting, custom domains, transactional form delivery, ecommerce checkout, booking execution and live publishing are separate launch capabilities and are not represented as enabled.\n\n## Features
 - Supabase email authentication
 - Business workspace setup
 - Lead capture and CRM
