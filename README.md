@@ -4,6 +4,10 @@ SocialOS is evolving into a multi-tenant AI Business Operating System that unifi
 
 The current application remains an organic-first revenue workspace for local service businesses; the broader agentic capabilities are a staged roadmap, not all live features.
 
+## World-class business operating model
+- See [docs/WORLD_CLASS_BUSINESS_OPERATING_MODEL.md](docs/WORLD_CLASS_BUSINESS_OPERATING_MODEL.md) for the end-to-end commercial model, service catalogue, revenue architecture, India-first pricing hypotheses, daily/weekly/monthly operating cadence, scorecard, AI governance, advertising controls, scale gates and 12-month implementation sequence.
+- The model explicitly distinguishes current capabilities from planned work. It does not claim guaranteed growth, profitability, global coverage or production readiness.
+
 ## Features
 - Supabase email authentication
 - Business workspace setup
