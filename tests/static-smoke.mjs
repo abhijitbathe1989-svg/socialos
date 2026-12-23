@@ -104,6 +104,7 @@ if (propertyHtml.includes('from("published_property_service_providers")')) {
   fail("properties.html", "legacy direct property-provider query remains");
 }
 // Subscription billing safety contracts: test-mode only, idempotent checkout, retryable webhooks.
+const repoRoot = path.resolve(root, "..");
 // Website builder contracts: tenant-scoped persistence, safe preview rendering and export.
 const websiteBuilderHtml = fs.readFileSync(path.join(root, "website-builder.html"), "utf8");
 for (const token of ["website_projects", "business_profiles", 'sandbox=""', "function htmlDoc()", "URL.createObjectURL"]) {
@@ -114,7 +115,6 @@ const websiteMigration = fs.readFileSync(path.join(repoRoot, "supabase/migration
 for (const token of ["enable row level security", "website_projects_owner_select", "website_projects_owner_insert", "website_projects_owner_update", "website_projects_owner_delete", "octet_length(page_config::text) <= 524288"]) {
   if (!websiteMigration.toLowerCase().includes(token.toLowerCase())) fail("website builder migration", `tenant/security contract missing: ${token}`);
 }
-const repoRoot = path.resolve(root, "..");
 const checkoutSource = fs.readFileSync(path.join(repoRoot, "supabase/functions/socialos-create-checkout/index.ts"), "utf8");
 const webhookSource = fs.readFileSync(path.join(repoRoot, "supabase/functions/socialos-stripe-webhook/index.ts"), "utf8");
 const portalSource = fs.readFileSync(path.join(repoRoot, "supabase/functions/socialos-create-portal/index.ts"), "utf8");
