@@ -79,6 +79,17 @@ for (const page of pages) {
   for (const id of refs) if (!seen.has(id)) fail(page, `script references missing DOM id: ${id}`);
   console.log(`CHECKED ${page}: ${ids.length} ids, ${inlineIndex} inline scripts, ${refs.size} static DOM references`);
 }
+// The primary landing page must expose accessible skip navigation and a compact responsive menu.
+const homeHtml = fs.readFileSync(path.join(root, "index.html"), "utf8");
+for (const [label, token] of [
+  ["skip link", 'class="skip-link" href="#landing"'],
+  ["semantic navigation", '<nav class="primary-nav" aria-label="Main navigation">'],
+  ["keyboard focus treatment", ":focus-visible"],
+  ["native expandable navigation", '<details class="nav-more">'],
+  ["reduced-motion support", "prefers-reduced-motion:reduce"],
+]) {
+  if (!homeHtml.includes(token)) fail("index.html", `missing accessibility/navigation contract: ${label}`);
+}
 // Public search surfaces must use the live, server-side search RPCs.
 const searchContracts = {
   "marketplace.html": ["search_marketplace_providers", "search_global_services", "search_global_cities"],
