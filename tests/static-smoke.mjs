@@ -15,6 +15,7 @@ const pages = [
   "billing.html",
   "presentation.html",
   "website-builder.html",
+  "site.html",
   "discover.html",
 ];
 let failures = 0;
@@ -150,6 +151,10 @@ const discoveryHtml = fs.readFileSync(path.join(root, "discover.html"), "utf8");
 for (const token of ["search_published_products", "search_marketplace_providers", "search_published_property_listings_v2", "Check availability", "Confirm with agent", "aria-pressed"]) {
   if (!discoveryHtml.includes(token)) fail("discover.html", `unified discovery contract missing: ${token}`);
 }
+const websiteStudio = fs.readFileSync(path.resolve(repoRoot, "web/website-builder.html"), "utf8");
+for (const token of ["id=" + '"siteBrief"', "id=" + '"generateStarter"', "function generateStarter()", "function makeStarterSections(", 'sandbox=""', "prefers-reduced-motion", "A live generative AI provider is not connected yet"]) {
+  if (!websiteStudio.includes(token)) fail("website-builder.html", "website studio feature or safety contract missing: " + token);
+}
 const productSearchHardening = fs.readFileSync(path.resolve(repoRoot, "supabase/migrations/20261223081000_isolate_public_product_search.sql"), "utf8").toLowerCase();
 for (const token of ["create or replace function private.search_published_products", "security definer", "create or replace function public.search_published_products", "security invoker", "revoke all on function public.search_published_products", "grant execute on function private.search_published_products"]) {
   if (!productSearchHardening.includes(token)) fail("product search isolation migration", "function isolation contract missing: " + token);
@@ -166,6 +171,18 @@ for (const token of ["catalogueType", "catalogue_type", "is_published:publish", 
 const hardenedProductSearch = fs.readFileSync(path.resolve(repoRoot, "supabase/migrations/20261223080500_harden_public_product_search.sql"), "utf8").toLowerCase();
 for (const token of ["security definer", "set search_path = ''", "revoke all on function public.search_published_products", "grant execute on function public.search_published_products", "p.catalogue_type = 'product'", "p.is_published = true", "p.is_active = true"]) {
   if (!hardenedProductSearch.includes(token)) fail("public product search migration", "public RPC hardening contract missing: " + token);
+}
+// Public website publishing must be owner-authorized, static, crawlable and read-only to anonymous visitors.
+const publishMigration = fs.readFileSync(path.resolve(repoRoot, "supabase/migrations/20261223090000_publish_business_websites.sql"), "utf8").toLowerCase();
+for (const token of ["status in ('draft','review','published')", "published_at", "website_projects_published_slug_uidx", "socialos-published-sites", "public", "file_size_limit"]) {
+  if (!publishMigration.includes(token)) fail("website publishing migration", "publishing schema contract missing: " + token);
+}
+const publishFunction = fs.readFileSync(path.resolve(repoRoot, "supabase/functions/socialos-publish-website/index.ts"), "utf8");
+for (const token of ["auth.getUser()", "project.owner_id !== authData.user.id", "business_profiles", "status", "published_at", "storage.from(bucket).upload", "application/json", "site.html?slug=", "sitemap.xml", "Add a business email, phone number or WhatsApp number"]) {
+  if (!publishFunction.includes(token)) fail("website publisher", "publisher security/SEO contract missing: " + token);
+}
+for (const token of ['id="publish"', 'id="phone"', 'id="whatsapp"', 'id="location"', 'id="publishedLink"', 'sb.functions.invoke("socialos-publish-website"', 'function showPublishedLink(p)']) {
+  if (!websiteBuilderHtml.includes(token)) fail("website-builder.html", "business publishing UI missing: " + token);
 }
 if (failures) { console.error("\\n" + failures + " smoke-check failure(s)"); process.exit(1); }
 console.log("\\nSocialOS static smoke checks passed for " + pages.length + " pages.");
