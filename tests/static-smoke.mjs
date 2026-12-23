@@ -15,6 +15,7 @@ const pages = [
   "billing.html",
   "presentation.html",
   "website-builder.html",
+  "discover.html",
 ];
 let failures = 0;
 const fail = (page, message) => { failures++; console.error("FAIL", page, message); };
@@ -147,3 +148,13 @@ if (!billingPage.includes("request_id:btn.dataset.requestId")) fail("billing.htm
 if (!billingPage.includes("socialos-create-portal") || !billingPage.includes("resumeCheckout")) fail("billing.html", "subscription management or pending-checkout recovery UI is missing");
 if (failures) { console.error(`\n${failures} smoke-check failure(s)`); process.exit(1); }
 console.log(`\nSocialOS static smoke checks passed for ${pages.length} pages.`);
+
+const discoveryHtml = fs.readFileSync(path.join(root, "discover.html"), "utf8");
+for (const token of ["search_published_products", "search_marketplace_providers", "search_published_property_listings_v2", "Check availability", "Confirm with agent", "aria-pressed"]) {
+  if (!discoveryHtml.includes(token)) fail("discover.html", `unified discovery contract missing: ${token}`);
+}
+const productMigration = fs.readFileSync(path.resolve(repoRoot, "supabase/migrations/20261223080000_unified_public_product_catalogue.sql"), "utf8");
+for (const token of ["is_published boolean not null default false", "security_invoker = true", "products_public_catalog_read", "availability_updated_at", "revoke all on function public.search_published_products"]) {
+  if (!productMigration.toLowerCase().includes(token.toLowerCase())) fail("product catalogue migration", `public catalogue security contract missing: ${token}`);
+}
+if (!workspaceHtml.includes('href="discover.html"')) fail("index.html", "Unified public catalogue navigation link is missing");
