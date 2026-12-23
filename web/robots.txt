@@ -1,3 +1,5 @@
+# SocialOS public business websites
+# The sitemap is generated when the first business website is published.
 User-agent: *
 Allow: /
 
