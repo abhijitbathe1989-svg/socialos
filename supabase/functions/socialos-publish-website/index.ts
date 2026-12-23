@@ -56,8 +56,8 @@ Deno.serve(async (req: Request) => {
   const phone = clean(cfg.phone, 40);
   const whatsapp = clean(cfg.whatsapp, 40);
   if (!email && !phone && !whatsapp) return json({ error: "Add a business email, phone number or WhatsApp number before publishing so customers can contact you." }, 400);
-  if (email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return json({ error: "Enter a valid business email address." }, 400);
-  if (whatsapp && !/^\\+?[0-9 ()-]{8,20}$/.test(whatsapp)) return json({ error: "Enter a valid WhatsApp number with country code." }, 400);
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: "Enter a valid business email address." }, 400);
+  if (whatsapp && !/^\+?[0-9 ()-]{8,20}$/.test(whatsapp)) return json({ error: "Enter a valid WhatsApp number with country code." }, 400);
 
   const { data: collision } = await admin.from("website_projects").select("id")
     .eq("status", "published").eq("slug", project.slug).neq("id", project.id).maybeSingle();
@@ -121,7 +121,7 @@ Deno.serve(async (req: Request) => {
   return json({
     published: true,
     url: publicUrl,
-    sitemap_url: url.replace(/\\/$/, "") + "/storage/v1/object/public/" + bucket + "/sitemap.xml",
+    sitemap_url: url.replace(/\/$/, "") + "/storage/v1/object/public/" + bucket + "/sitemap.xml",
     indexing_files_ready: !sitemapError,
     indexing_warning: sitemapError?.message || null,
     notice: "Your business website is live on SocialOS Pages. The page includes a crawlable URL, dynamic title and description, canonical metadata and Organization structured data. Submit the sitemap to Google Search Console and Bing Webmaster Tools; indexing and rankings are not guaranteed.",
