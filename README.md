@@ -8,6 +8,8 @@ The current application remains an organic-first revenue workspace for local ser
 
 - Market-benchmarked pricing, SaaS unit economics, service margins, advertising controls, marketplace take-rate and India tax/compliance gates: [docs/MARKET_BENCHMARKED_PROFITABILITY_STANDARD.md](docs/MARKET_BENCHMARKED_PROFITABILITY_STANDARD.md)
 
+- Deployed Supabase Edge Function source is version-controlled under `supabase/functions/`; see [docs/EDGE_FUNCTION_DEPLOYMENT_INVENTORY.md](docs/EDGE_FUNCTION_DEPLOYMENT_INVENTORY.md) for the deployment snapshot and release controls.
+
 ## Features
 - Supabase email authentication
 - Business workspace setup
