@@ -178,11 +178,13 @@ for (const token of ["status in ('draft','review','published')", "published_at",
   if (!publishMigration.includes(token)) fail("website publishing migration", "publishing schema contract missing: " + token);
 }
 const publishFunction = fs.readFileSync(path.resolve(repoRoot, "supabase/functions/socialos-publish-website/index.ts"), "utf8");
-for (const token of ["auth.getUser()", "project.owner_id !== authData.user.id", "business_profiles", "status", "published_at", "storage.from(bucket).upload", "application/json", "site.html?slug=", "sitemap.xml", "Add a business email, phone number or WhatsApp number"]) {
+for (const token of ["auth.getUser()", "project.owner_id !== authData.user.id", "business_profiles", "status", "published_at", "storage.from(bucket).upload", "application/json", "?slug=", "sitemap.xml", "Content-Type: text/html; charset=utf-8", "application/ld+json", "params.get(\"sitemap\")", "publishedRow", "Add a business email, phone number or WhatsApp number"]) {
   if (!publishFunction.includes(token)) fail("website publisher", "publisher security/SEO contract missing: " + token);
 }
 for (const token of ['id="publish"', 'id="phone"', 'id="whatsapp"', 'id="location"', 'id="publishedLink"', 'sb.functions.invoke("socialos-publish-website"', 'function showPublishedLink(p)']) {
   if (!websiteBuilderHtml.includes(token)) fail("website-builder.html", "business publishing UI missing: " + token);
 }
+const crawlerRules = fs.readFileSync(path.resolve(repoRoot, "web/robots.txt"), "utf8");
+if (!crawlerRules.includes("socialos-publish-website?sitemap=1")) fail("robots.txt", "crawler sitemap endpoint missing");
 if (failures) { console.error("\\n" + failures + " smoke-check failure(s)"); process.exit(1); }
 console.log("\\nSocialOS static smoke checks passed for " + pages.length + " pages.");
