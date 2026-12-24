@@ -2,7 +2,7 @@
 
 **Repository:** `abhijitbathe1989-svg/socialos`  
 **Delivery branch:** `feature/search-social-os-foundation`  
-**Status:** Foundation audit complete; implementation staged.  
+**Status:** Foundation audit complete; first Universal Search entry-point integration and contract documentation committed. Persistence, provider orchestration, and live connectors remain pending.  
 **Product strategy:** Extend the existing SocialOS business operating system. Do not replace working CRM, marketplace, property, billing, team, admin, or Supabase functionality.
 
 ## 1. Product definition
@@ -66,6 +66,19 @@ Keep the current static GitHub Pages frontend and Supabase backend for the initi
 - PostgreSQL full-text search first; pgvector only after embedding model/provider and cost are approved.
 - RLS on every exposed table; least-privilege grants; tenant ownership enforced in both policies and API handlers.
 - Keep private connector tokens in a private schema or secure secret store, never in client-readable rows.
+
+## 3A. Implementation progress (25 December 2026)
+
+- [x] Preserve the existing application and work on `feature/search-social-os-foundation`.
+- [x] Add a dedicated Universal Search prototype with category/domain filters and explicit synthetic-data disclosure.
+- [x] Add Universal Search to the existing dashboard navigation.
+- [x] Include the Universal Search page in static smoke coverage and add prototype-contract assertions.
+- [x] Document the normalized query/result, provider adapter, coverage, validation, and provenance contract in `docs/UNIVERSAL_SEARCH_CONTRACT.md`.
+- [ ] Persist saved searches and research collections with tenant-safe RLS and negative tests.
+- [ ] Implement authenticated server-side search orchestration and provider adapters.
+- [ ] Add real connectors, AI synthesis, social intelligence, alerts, and community capabilities in gated phases.
+
+The current prototype is deliberately not described as live search. No production database migration, provider credential, paid API, or deployment was changed in this increment.
 
 ## 4. Delivery phases and acceptance criteria
 
