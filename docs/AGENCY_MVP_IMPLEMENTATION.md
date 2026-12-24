@@ -13,7 +13,10 @@ To connect the UI to the Edge Function, inject configuration at runtime through 
 ```js
 window.SOCIALOS_CONFIG = {
   contentEndpoint: "https://YOUR_PROJECT.supabase.co/functions/v1/socialos-content-generate",
-  accessToken: "SHORT_LIVED_USER_ACCESS_TOKEN"
+  accessToken: "SHORT_LIVED_USER_ACCESS_TOKEN",
+  businessIds: {
+    "Northstar Coffee": "YOUR_AUTHORIZED_BUSINESS_UUID"
+  }
 };
 ```
 Never place a service-role key or OpenAI key in browser code.
@@ -36,11 +39,12 @@ Never place a service-role key or OpenAI key in browser code.
 ## Rollout
 1. Preview UI and validate workflows.
 2. Deploy schema to staging.
-3. Configure AI and test generated drafts with human review.
-4. Connect a test Facebook Page and Instagram Professional account with approved permissions.
-5. Implement/test Meta publishing adapter.
-6. Add YouTube, LinkedIn and TikTok adapters one at a time.
-7. Enable approvals, scheduling and monitoring only after provider contract tests pass.
+3. Validate business membership and approval RPCs with synthetic test users. AI generation remains hard-disabled; do not add an OpenAI secret or enable provider calls until tenant quotas, a durable usage ledger and hard spend ceilings are implemented.
+4. Do not schedule the publishing worker. It deliberately returns 503 before claiming jobs until provider adapters and contract tests exist.
+5. Connect a test Facebook Page and Instagram Professional account only after approved permissions and secure token storage are available.
+6. Implement and test the Meta publishing adapter.
+7. Add YouTube, LinkedIn and TikTok adapters one at a time.
+8. Enable scheduling only after approval-bound payload integrity, idempotency, retry/lease recovery, provider contract tests and operational monitoring pass.
 
 ## Security and zero-cost hardening
 - Parent/child foreign keys include `owner_id`, preventing rows from one owner from being attached to another owner's brand, post, variant, social account or publishing job.
