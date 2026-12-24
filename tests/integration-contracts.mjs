@@ -50,6 +50,12 @@ for (const file of files) {
 }
 const contentWorkspaceMigration = read("supabase/migrations/20261223210709_socialos_content_workspace.sql");
 const contentWorkspacePage = read("web/agency-publishing.html");
+const socialApi = read("supabase/functions/socialos-api/index.ts");
+assert.ok(socialApi.includes("APP_ORIGINS"), "SocialOS API must support an explicit CORS origin allow-list");
+assert.ok(!socialApi.includes('"Access-Control-Allow-Origin":"*"'), "SocialOS API must not use wildcard CORS");
+assert.ok(socialApi.includes("allowedOrigins.has(origin)"), "SocialOS API must validate request origins");
+assert.ok(socialApi.includes("origin&&!allowedOrigins.has(origin)?403:204"), "SocialOS API must reject disallowed preflight origins");
+assert.ok(socialApi.includes('"Vary":"Origin"'), "SocialOS API CORS responses must vary by Origin");
 const contentGenerator = read("supabase/functions/socialos-content-generate/index.ts");
 for (const token of ["enable row level security", "private.has_business_permission", "private.business_row_owned_by_business", "socialos_approve_content_post", "socialos_schedule_content_post"]) {
   assert.ok(contentWorkspaceMigration.toLowerCase().includes(token.toLowerCase()), `content workspace migration missing: ${token}`);
