@@ -28,3 +28,5 @@ jobs:
         run: node tests/static-smoke.mjs
       - name: Run integration and security contract checks
         run: node tests/integration-contracts.mjs
+      - name: Run Python repository quality audit
+        run: python3 scripts/quality_audit.py
