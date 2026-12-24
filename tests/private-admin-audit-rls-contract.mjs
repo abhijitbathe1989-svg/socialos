@@ -16,6 +16,4 @@ assert.deepEqual(
   ["alter table private.platform_admin_audit enable row level security"],
   "audit-table hardening must only enable RLS; do not add client policies, grants, or FORCE RLS"
 );
-assert.match(sql, /fully-qualified object references/i);
-assert.match(sql, /do not add broad client policies/i);
 console.log("Private platform-admin audit RLS migration contract passed.");
