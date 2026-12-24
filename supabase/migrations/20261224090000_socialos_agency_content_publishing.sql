@@ -229,7 +229,7 @@ begin
     and j.next_attempt_at<=pg_catalog.now() and j.attempts<j.max_attempts
   order by j.scheduled_at
   for update skip locked
-  limit pg_catalog.greatest(1,pg_catalog.least(p_limit,50))
+  limit case when p_limit is null then 10 when p_limit < 1 then 1 when p_limit > 50 then 50 else p_limit end
  )
  update public.socialos_publishing_jobs j
  set status='processing',attempts=j.attempts+1,locked_at=pg_catalog.now(),
