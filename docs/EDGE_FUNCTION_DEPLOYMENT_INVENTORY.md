@@ -33,3 +33,7 @@ The source in this directory was retrieved from the currently deployed Supabase 
 ## Important caveat
 
 Version control is the first source-of-truth step, not proof of production readiness. In particular, the agent task queue still needs a worker with bounded execution, leases, retries, idempotency, observability, tenant policy checks and human approval gates before queued jobs can be described as running. OAuth providers need registered client credentials, callback URLs, scopes, token storage and revocation controls. Billing still requires a complete test-mode checkout/webhook/portal exercise before any live-mode decision.
+
+## socialos-api CORS configuration
+
+The hardened source on the CORS review branch removes wildcard browser access. Configure `APP_ORIGINS` as a comma-separated list of exact HTTPS frontend origins before deploying that source. `APP_ORIGIN` is supported for a single origin. If neither is set, the handler allows only the current GitHub Pages origin, `https://abhijitbathe1989-svg.github.io`. Do not include URL paths or trailing slashes in origin values. Browser preflights from other origins receive HTTP 403; requests without an Origin header remain suitable for non-browser callers. This configuration has not been applied to production.
