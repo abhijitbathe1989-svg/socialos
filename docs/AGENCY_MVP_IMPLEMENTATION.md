@@ -22,17 +22,17 @@ window.SOCIALOS_CONFIG = {
 Never place a service-role key or OpenAI key in browser code.
 
 ## Deployment checklist
-1. Review the migration against the live project's tenant/workspace model before applying.
-2. Apply migration to staging first.
-3. Deploy the two Edge Functions.
-4. Set Edge Function secrets: `OPENAI_API_KEY`, optional `OPENAI_MODEL`, `APP_ORIGIN`, `SOCIALOS_WORKER_SECRET`, `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` as required by the runtime.
-5. Schedule the worker from a trusted scheduler and pass the worker secret in the request header.
+1. Keep this branch as a reviewable proposal; do not apply its migration to production while migration provenance is unresolved.
+2. Validate the SQL against a disposable local PostgreSQL/Supabase environment when available.
+3. Do not add `OPENAI_API_KEY`, provider OAuth tokens or a worker secret for this preview. The AI endpoint is hard-disabled and the worker cannot claim jobs.
+4. Do not schedule the publishing worker. No social provider adapter is implemented.
+5. Deploy only after the migration, RLS policies, approval flow and tenant isolation tests pass in a staging environment.
 
 ## Production blockers / safety
 - The migration starts with owner-only `owner_id = auth.uid()` RLS. Integrate this with the existing agency tenant membership model before enabling team/client access.
 - OAuth tokens must remain server-side in Vault or an audited encrypted token store.
 - Provider-specific publishing adapters still need implementation and contract tests for permissions, media constraints, token refresh, rate limits, retries, idempotency and response verification.
-- The worker deliberately does not publish. It marks jobs failed until adapters are ready; never treat OAuth scaffolding as evidence that app review or publishing permission is granted.
+- The worker deliberately does not publish or claim jobs. It returns 503 until adapters and contract tests are ready; never treat OAuth scaffolding as evidence that app review or publishing permission is granted.
 - Require approval of the exact content variant and destination before enqueueing.
 - Add RLS tests, Edge Function tests, tenant-isolation tests and provider sandbox tests before production.
 
