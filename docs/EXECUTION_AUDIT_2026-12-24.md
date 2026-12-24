@@ -112,3 +112,7 @@ The product remains a static multi-page HTML/CSS/JavaScript frontend. A React/Ty
 ## Acceptance criteria
 
 SocialOS should not be described as production-certified until migration provenance is reconciled, all critical security findings have a tested disposition, two-tenant RLS negative tests pass, critical user journeys pass in a browser, all deployed functions match reviewed source, worker/approval behavior is verified, billing remains safely test-mode until explicitly approved, and rollback/restore evidence is recorded.
+
+
+## Migration provenance follow-up
+A separate branch-wide reconciliation inventory is recorded in [MIGRATION_PROVENANCE_RECONCILIATION.md](MIGRATION_PROVENANCE_RECONCILIATION.md). The scan checked all current repository branches, not only `main`: the same 36 live migration names remain absent by basename. The report also enumerates all 17 matching-name/version mismatches and the two Git-only migration files. Full historical Git object recovery and schema comparison are still required.
