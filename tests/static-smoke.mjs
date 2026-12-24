@@ -103,7 +103,7 @@ const universalSearchHtml = fs.readFileSync(path.join(root, "universal-search.ht
 for (const token of ["Prototype data mode", "Sample source", "data-kind=\"social\"", "data-domain=\"research\"", "function escapeHtml", "canonical URL", "not live results"]) {
   if (!universalSearchHtml.includes(token)) fail("universal-search.html", `search foundation contract missing: ${token}`);
 }
-if (!workspaceHtml.includes('href="universal-search.html"')) fail("index.html", "Universal Search navigation link is missing");
+if (!fs.readFileSync(path.join(root, "index.html"), "utf8").includes('href="universal-search.html"')) fail("index.html", "Universal Search navigation link is missing");
 // Public search surfaces must use the live, server-side search RPCs.
 const searchContracts = {
   "marketplace.html": ["search_marketplace_providers", "search_global_services", "search_global_cities"],
