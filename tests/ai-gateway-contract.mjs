@@ -12,4 +12,9 @@ assert.ok(source.includes("No provider request or billable operation was perform
 assert.ok(source.includes("CAPABILITIES.map"), "must expose a capability registry");
 assert.ok(!/OPENAI_API_KEY|GEMINI_API_KEY|ANTHROPIC_API_KEY/.test(source), "no provider key should be used in this disabled scaffold");
 assert.ok(!/fetch\s*\(/.test(source), "disabled scaffold must not make outbound provider calls");
+assert.ok(source.includes("APP_ORIGINS"), "CORS must support an explicit origin allow-list");
+assert.ok(!source.includes('"Access-Control-Allow-Origin": "*"'), "wildcard CORS must not be enabled");
+assert.ok(source.includes("allowedOrigins.has(origin)"), "CORS must validate the request origin");
+assert.ok(source.includes("origin && !allowedOrigins.has(origin) ? 403 : 204"), "disallowed preflight origins must be rejected");
+assert.ok(source.includes('"Vary": "Origin"'), "CORS responses must vary by Origin");
 console.log("AI gateway contract checks passed: auth, owner isolation, payload limits, strict schema, capability registry and no-provider-call guarantee.");
