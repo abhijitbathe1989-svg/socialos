@@ -74,6 +74,7 @@ Keep the current static GitHub Pages frontend and Supabase backend for the initi
 - [x] Add Universal Search to the existing dashboard navigation.
 - [x] Include the Universal Search page in static smoke coverage and add prototype-contract assertions.
 - [x] Document the normalized query/result, provider adapter, coverage, validation, and provenance contract in `docs/UNIVERSAL_SEARCH_CONTRACT.md`.
+- [x] Add GitHub Actions checks for the static frontend and integration/security contracts; both checks passed on the corrected implementation commit.
 - [ ] Persist saved searches and research collections with tenant-safe RLS and negative tests.
 - [ ] Implement authenticated server-side search orchestration and provider adapters.
 - [ ] Add real connectors, AI synthesis, social intelligence, alerts, and community capabilities in gated phases.
