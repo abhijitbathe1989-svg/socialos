@@ -170,3 +170,13 @@ The existing GitHub Pages deployment remains the first target. Edge Functions an
 ## 10. Definition of done
 
 The project is complete only when each enabled capability works end-to-end with real persisted data, verified permissions, tests, observable errors, documented provider coverage, and a tested deployment/rollback path. UI placeholders, seeded demo data, or AI-generated summaries without traceable sources do not count as production features.
+
+
+## 11. Initial security-advisor observations (24 December 2026)
+
+A live Supabase security-advisor scan of `socialos-production` returned:
+- **9 informational RLS/no-policy findings:** seven tables in the `bgn` schema and two OAuth credential/state tables in the `private` schema have RLS enabled but no policies. This may be intentional deny-by-default isolation; verify schema exposure and grants before changing any policy.
+- **2 warnings for authenticated execution of SECURITY DEFINER RPCs:** `public.socialos_approve_content_post(uuid)` and `public.socialos_schedule_content_post(uuid,timestamptz)`. The current migration revokes PUBLIC/anon execution and grants authenticated execution; each function checks business access and owner/admin/manager role before changing a post. Keep the warning open until negative tests prove cross-tenant and insufficient-role calls are denied. Review search_path and ownership as part of the test.
+- **1 Auth warning:** leaked-password protection is disabled. Enable after reviewing the Supabase Auth setting and sign-in impact.
+
+These are audit findings, not permission to weaken isolation or blindly add broad policies. No production database setting, schema, credential, or Edge Function was changed during this audit.
