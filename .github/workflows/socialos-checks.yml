@@ -1,0 +1,28 @@
+name: SocialOS checks
+
+on:
+  push:
+    branches:
+      - main
+      - feature/search-social-os-foundation
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  static-and-contract-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run static frontend smoke checks
+        run: node tests/static-smoke.mjs
+      - name: Run integration and security contract checks
+        run: node tests/integration-contracts.mjs
