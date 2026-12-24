@@ -18,6 +18,7 @@ const pages = [
   "website-builder.html",
   "site.html",
   "discover.html",
+  "universal-search.html",
 ];
 let failures = 0;
 const fail = (page, message) => { failures++; console.error("FAIL", page, message); };
@@ -97,6 +98,12 @@ const integrationDoc = fs.readFileSync(path.resolve("docs/INTEGRATION_PLATFORM_R
 for (const contract of ["source_updated_at", "synced_at", "dead-letter", "tenant isolation", "check availability", "portal-approved feed"]) {
   if (!integrationDoc.includes(contract)) fail("docs/INTEGRATION_PLATFORM_ROADMAP.md", `missing integration architecture contract: ${contract}`);
 }
+// Universal Search foundation must be discoverable and clearly label synthetic data.
+const universalSearchHtml = fs.readFileSync(path.join(root, "universal-search.html"), "utf8");
+for (const token of ["Prototype data mode", "Sample source", "data-kind=\"social\"", "data-domain=\"research\"", "function escapeHtml", "canonical URL", "not live results"]) {
+  if (!universalSearchHtml.includes(token)) fail("universal-search.html", `search foundation contract missing: ${token}`);
+}
+if (!workspaceHtml.includes('href="universal-search.html"')) fail("index.html", "Universal Search navigation link is missing");
 // Public search surfaces must use the live, server-side search RPCs.
 const searchContracts = {
   "marketplace.html": ["search_marketplace_providers", "search_global_services", "search_global_cities"],
