@@ -41,3 +41,12 @@ Never place a service-role key or OpenAI key in browser code.
 5. Implement/test Meta publishing adapter.
 6. Add YouTube, LinkedIn and TikTok adapters one at a time.
 7. Enable approvals, scheduling and monitoring only after provider contract tests pass.
+
+## Security and zero-cost hardening
+- Parent/child foreign keys include `owner_id`, preventing rows from one owner from being attached to another owner's brand, post, variant, social account or publishing job.
+- Post approval is performed through `socialos_approve_content_post`; browser clients cannot set approval metadata or directly change a post to `approved`.
+- Enqueueing is a server-side, idempotent RPC and verifies the post, variant, connected account, owner and brand all match.
+- The publishing worker authenticates its shared secret and then returns `503 PUBLISHING_ADAPTERS_NOT_READY` before reading the service-role key or claiming jobs. It cannot consume queued jobs or publish content.
+- AI content generation authenticates the user and checks campaign permission for the requested business, but a hard-coded feature gate keeps provider calls disabled. Do not enable it until per-tenant quotas, a durable usage ledger and hard spend ceilings are implemented and tested.
+- The preview passes a real business UUID and normalized platform identifier only when configured with a short-lived authenticated user token and a business-ID mapping. Otherwise it remains a local-only demo.
+- These controls intentionally keep live AI spend and social publishing at zero in this release.
