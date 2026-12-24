@@ -43,7 +43,7 @@ assert.ok(studio.includes("businessIds?.[p.brand]"), "preview must map the selec
 assert.ok(studio.includes("platform:p.platform.toLowerCase()"), "preview must normalize platform identifiers");
 assert.ok(studio.includes("call_to_action||out.cta"), "preview must support the API response shape");
 
-const scripts = [...studio.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)];
+const scripts = [...studio.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
 assert.ok(scripts.length > 0, "agency preview must include its application script");
 for (const [index, match] of scripts.entries()) {
   if (match[1].trim()) new vm.Script(match[1], { filename: `agency-studio.html#script-${index + 1}` });
