@@ -28,3 +28,5 @@ jobs:
         run: node tests/static-smoke.mjs
       - name: Run integration and security contract checks
         run: node tests/integration-contracts.mjs
+      - name: Run AI gateway contract checks
+        run: node tests/ai-gateway-contract.mjs
