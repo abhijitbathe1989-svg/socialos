@@ -28,3 +28,5 @@ jobs:
         run: node tests/static-smoke.mjs
       - name: Run integration and security contract checks
         run: node tests/integration-contracts.mjs
+      - name: Run private admin audit RLS contract checks
+        run: node tests/private-admin-audit-rls-contract.mjs
