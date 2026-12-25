@@ -229,9 +229,12 @@ begin
  v_payload:=jsonb_build_object('agent_key',p_agent_key,'agent_version','1.0.0','input',p_payload,'requested_by',auth.uid());
  insert into public.agent_tasks(owner_id,business_id,created_by,task_type,payload,priority,max_attempts,idempotency_key)
  values(v_access.owner_id,p_business_id,auth.uid(),'beautiful_earth.agent.execute',v_payload,p_priority,3,p_idempotency_key)
- on conflict (business_id,idempotency_key) where idempotency_key is not null do update
- set updated_at=public.agent_tasks.updated_at
+ on conflict (business_id,idempotency_key) where idempotency_key is not null do nothing
  returning id into v_task_id;
+ if v_task_id is null and p_idempotency_key is not null then
+   select id into v_task_id from public.agent_tasks
+    where business_id=p_business_id and idempotency_key=p_idempotency_key;
+ end if;
  return v_task_id;
 end;
 $$;
