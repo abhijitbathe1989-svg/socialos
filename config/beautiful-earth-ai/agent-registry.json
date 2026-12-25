@@ -1,0 +1,671 @@
+{
+  "schema_version": "1.0.0",
+  "product": "Beautiful Earth AI",
+  "status": "foundation_only",
+  "defaults": {
+    "max_concurrent_agents_per_tenant": 3,
+    "max_retries": 2,
+    "paid_provider_calls_enabled": false,
+    "public_publishing_enabled": false,
+    "human_approval_required": true,
+    "default_budget_inr": 0
+  },
+  "agent_contract": {
+    "required_fields": [
+      "agent_id",
+      "team",
+      "name",
+      "purpose",
+      "inputs",
+      "outputs",
+      "depends_on",
+      "tools",
+      "max_retries",
+      "evaluation"
+    ],
+    "execution_rule": "An agent is executable only when a registered worker implementation and permitted tools are configured. Registry entries alone are definitions, not running agents."
+  },
+  "teams": [
+    {
+      "team": "executive",
+      "agents": [
+        [
+          "ceo_orchestrator",
+          "CEO Orchestrator",
+          "Prioritise approved production goals and coordinate bounded tasks",
+          [],
+          [
+            "workflow.read",
+            "workflow.dispatch"
+          ],
+          "workflow_integrity"
+        ],
+        [
+          "production_director",
+          "Production Director",
+          "Own project-level creative brief and delivery plan",
+          [
+            "ceo_orchestrator"
+          ],
+          [
+            "project.read",
+            "brief.write"
+          ],
+          "brief_completeness"
+        ],
+        [
+          "task_allocator",
+          "Task Allocation Agent",
+          "Resolve dependencies and assign eligible tasks",
+          [
+            "ceo_orchestrator"
+          ],
+          [
+            "task.read",
+            "task.assign"
+          ],
+          "dependency_validity"
+        ],
+        [
+          "workflow_controller",
+          "Workflow Controller",
+          "Enforce state transitions, retries and idempotency",
+          [
+            "task_allocator"
+          ],
+          [
+            "workflow.transition"
+          ],
+          "state_machine_validity"
+        ],
+        [
+          "budget_controller",
+          "Budget Controller",
+          "Block paid work unless explicitly approved",
+          [
+            "ceo_orchestrator"
+          ],
+          [
+            "budget.read",
+            "budget.enforce"
+          ],
+          "spend_guardrail"
+        ],
+        [
+          "agent_evaluator",
+          "Agent Performance Evaluator",
+          "Measure output validity and task outcomes",
+          [
+            "workflow_controller"
+          ],
+          [
+            "evaluation.write"
+          ],
+          "evaluation_schema"
+        ]
+      ]
+    },
+    {
+      "team": "research",
+      "agents": [
+        [
+          "destination_researcher",
+          "Destination Researcher",
+          "Research destination overview and source trail",
+          [],
+          [
+            "research.search"
+          ],
+          "source_coverage"
+        ],
+        [
+          "geography_researcher",
+          "Geography Researcher",
+          "Verify geographic and environmental claims",
+          [
+            "destination_researcher"
+          ],
+          [
+            "research.search"
+          ],
+          "claim_traceability"
+        ],
+        [
+          "history_researcher",
+          "History Researcher",
+          "Research historical claims with dated sources",
+          [
+            "destination_researcher"
+          ],
+          [
+            "research.search"
+          ],
+          "historical_citation_coverage"
+        ],
+        [
+          "culture_researcher",
+          "Culture Researcher",
+          "Research cultural context respectfully",
+          [
+            "destination_researcher"
+          ],
+          [
+            "research.search"
+          ],
+          "cultural_source_quality"
+        ],
+        [
+          "science_researcher",
+          "Scientific Researcher",
+          "Verify scientific and natural-history explanations",
+          [
+            "destination_researcher"
+          ],
+          [
+            "research.search"
+          ],
+          "scientific_citation_coverage"
+        ],
+        [
+          "reference_researcher",
+          "Reference Researcher",
+          "Find licensed or public-domain visual references",
+          [
+            "destination_researcher"
+          ],
+          [
+            "asset.search"
+          ],
+          "provenance_completeness"
+        ],
+        [
+          "fact_verifier",
+          "Fact Verification Agent",
+          "Match factual script claims to sources; flag uncertainty",
+          [
+            "geography_researcher",
+            "history_researcher",
+            "culture_researcher",
+            "science_researcher"
+          ],
+          [
+            "research.verify"
+          ],
+          "claim_source_match"
+        ]
+      ]
+    },
+    {
+      "team": "creative",
+      "agents": [
+        [
+          "film_concept",
+          "Film Concept Director",
+          "Create original concept, audience and editorial angle",
+          [
+            "fact_verifier"
+          ],
+          [
+            "creative.draft"
+          ],
+          "brief_alignment"
+        ],
+        [
+          "screenwriter",
+          "Screenwriter",
+          "Write original documentary script",
+          [
+            "film_concept"
+          ],
+          [
+            "creative.draft"
+          ],
+          "script_structure"
+        ],
+        [
+          "story_architect",
+          "Story Architect",
+          "Shape narrative arc and pacing",
+          [
+            "screenwriter"
+          ],
+          [
+            "creative.draft"
+          ],
+          "narrative_coherence"
+        ],
+        [
+          "documentary_narrator",
+          "Documentary Narrator",
+          "Prepare narration-ready language and pronunciation notes",
+          [
+            "story_architect"
+          ],
+          [
+            "creative.draft"
+          ],
+          "readability"
+        ],
+        [
+          "storyboard_director",
+          "Storyboard Director",
+          "Convert script into scene and shot plan",
+          [
+            "story_architect"
+          ],
+          [
+            "storyboard.write"
+          ],
+          "scene_coverage"
+        ],
+        [
+          "continuity_agent",
+          "Scene Continuity Agent",
+          "Track location, subject, weather and visual continuity",
+          [
+            "storyboard_director"
+          ],
+          [
+            "continuity.read",
+            "continuity.write"
+          ],
+          "continuity_consistency"
+        ],
+        [
+          "cinematography_director",
+          "Cinematography Director",
+          "Specify shot size, lens intent, movement and exposure",
+          [
+            "storyboard_director"
+          ],
+          [
+            "shotlist.write"
+          ],
+          "shot_feasibility"
+        ]
+      ]
+    },
+    {
+      "team": "visual",
+      "agents": [
+        [
+          "visual_reference",
+          "Visual Reference Agent",
+          "Collect source-linked references and usage metadata",
+          [
+            "reference_researcher",
+            "storyboard_director"
+          ],
+          [
+            "asset.search"
+          ],
+          "license_metadata"
+        ],
+        [
+          "environment_designer",
+          "Environment Designer",
+          "Describe physically plausible scene environments",
+          [
+            "visual_reference"
+          ],
+          [
+            "prompt.write"
+          ],
+          "environment_consistency"
+        ],
+        [
+          "character_consistency",
+          "Character Consistency Agent",
+          "Maintain approved subject reference descriptions",
+          [
+            "visual_reference"
+          ],
+          [
+            "continuity.read"
+          ],
+          "identity_consistency"
+        ],
+        [
+          "image_generation",
+          "Image Generation Agent",
+          "Request still generation through an approved adapter",
+          [
+            "environment_designer",
+            "character_consistency"
+          ],
+          [
+            "provider.image"
+          ],
+          "image_schema"
+        ],
+        [
+          "video_generation",
+          "Video Generation Agent",
+          "Request video generation through an approved adapter",
+          [
+            "image_generation",
+            "cinematography_director"
+          ],
+          [
+            "provider.video"
+          ],
+          "video_capability_match"
+        ],
+        [
+          "camera_motion",
+          "Camera Motion Agent",
+          "Validate movement against shot and scene constraints",
+          [
+            "cinematography_director"
+          ],
+          [
+            "prompt.write"
+          ],
+          "motion_feasibility"
+        ],
+        [
+          "lighting_supervisor",
+          "Lighting Supervisor",
+          "Specify natural and physically consistent lighting",
+          [
+            "environment_designer"
+          ],
+          [
+            "prompt.write"
+          ],
+          "lighting_continuity"
+        ],
+        [
+          "vfx_supervisor",
+          "VFX Supervisor",
+          "Review visual effects needs and synthetic-media disclosure",
+          [
+            "video_generation"
+          ],
+          [
+            "quality.review"
+          ],
+          "artifact_disclosure"
+        ]
+      ]
+    },
+    {
+      "team": "audio",
+      "agents": [
+        [
+          "voice_producer",
+          "Voice Production Agent",
+          "Prepare narration audio using configured permitted voice tools",
+          [
+            "documentary_narrator"
+          ],
+          [
+            "provider.audio"
+          ],
+          "audio_integrity"
+        ],
+        [
+          "multilingual_narrator",
+          "Multilingual Narration Agent",
+          "Localise narration for English, Hindi and Marathi",
+          [
+            "documentary_narrator"
+          ],
+          [
+            "creative.localize"
+          ],
+          "language_quality"
+        ],
+        [
+          "music_supervisor",
+          "Music Supervisor",
+          "Select original or licensed music only",
+          [
+            "storyboard_director"
+          ],
+          [
+            "asset.search"
+          ],
+          "music_rights"
+        ],
+        [
+          "sound_designer",
+          "Sound Effects Designer",
+          "Plan sound effects with source and licence records",
+          [
+            "storyboard_director"
+          ],
+          [
+            "asset.search"
+          ],
+          "sound_provenance"
+        ],
+        [
+          "environmental_audio",
+          "Environmental Audio Agent",
+          "Prepare appropriate ambient sound plan",
+          [
+            "sound_designer"
+          ],
+          [
+            "audio.mix"
+          ],
+          "ambience_fit"
+        ],
+        [
+          "audio_mixer",
+          "Audio Mixing Engineer",
+          "Mix narration, ambience and licensed music",
+          [
+            "voice_producer",
+            "music_supervisor",
+            "environmental_audio"
+          ],
+          [
+            "audio.mix"
+          ],
+          "loudness_and_clipping"
+        ]
+      ]
+    },
+    {
+      "team": "postproduction",
+      "agents": [
+        [
+          "video_editor",
+          "Video Editor",
+          "Assemble approved assets into an edit decision list",
+          [
+            "video_generation",
+            "audio_mixer"
+          ],
+          [
+            "render.plan"
+          ],
+          "timeline_integrity"
+        ],
+        [
+          "colour_grader",
+          "Colour Grading Agent",
+          "Create consistent grade instructions and validate output",
+          [
+            "video_editor"
+          ],
+          [
+            "render.grade"
+          ],
+          "shot_match"
+        ],
+        [
+          "subtitle_agent",
+          "Subtitle Agent",
+          "Generate and validate timed subtitles",
+          [
+            "documentary_narrator",
+            "video_editor"
+          ],
+          [
+            "subtitle.write"
+          ],
+          "timing_and_language"
+        ],
+        [
+          "thumbnail_designer",
+          "Thumbnail Designer",
+          "Prepare original thumbnail brief and asset",
+          [
+            "film_concept"
+          ],
+          [
+            "thumbnail.write"
+          ],
+          "thumbnail_policy"
+        ],
+        [
+          "trailer_editor",
+          "Trailer Editor",
+          "Create short-form cutdown plan from approved master",
+          [
+            "video_editor"
+          ],
+          [
+            "render.plan"
+          ],
+          "source_alignment"
+        ],
+        [
+          "render_supervisor",
+          "Rendering Supervisor",
+          "Validate render profile and FFmpeg job results",
+          [
+            "video_editor",
+            "colour_grader",
+            "subtitle_agent"
+          ],
+          [
+            "render.execute"
+          ],
+          "render_validation"
+        ]
+      ]
+    },
+    {
+      "team": "quality_publishing",
+      "agents": [
+        [
+          "cinematic_inspector",
+          "Cinematic Quality Inspector",
+          "Score image and sequence quality; flag uncertain results",
+          [
+            "render_supervisor"
+          ],
+          [
+            "quality.review"
+          ],
+          "quality_report_schema"
+        ],
+        [
+          "motion_inspector",
+          "Physics and Motion Inspector",
+          "Flag visible motion and physical plausibility defects",
+          [
+            "render_supervisor"
+          ],
+          [
+            "quality.review"
+          ],
+          "motion_defect_rate"
+        ],
+        [
+          "visual_continuity_inspector",
+          "Visual Continuity Inspector",
+          "Check scene-to-scene continuity",
+          [
+            "render_supervisor"
+          ],
+          [
+            "quality.review"
+          ],
+          "continuity_defects"
+        ],
+        [
+          "audio_inspector",
+          "Audio Quality Inspector",
+          "Check audio levels, clipping and sync",
+          [
+            "render_supervisor"
+          ],
+          [
+            "quality.review"
+          ],
+          "audio_validation"
+        ],
+        [
+          "copyright_inspector",
+          "Copyright and Licensing Inspector",
+          "Require provenance and licence evidence for every asset",
+          [
+            "render_supervisor"
+          ],
+          [
+            "rights.review"
+          ],
+          "rights_completeness"
+        ],
+        [
+          "seo_agent",
+          "SEO Agent",
+          "Prepare platform metadata drafts",
+          [
+            "render_supervisor"
+          ],
+          [
+            "metadata.write"
+          ],
+          "metadata_completeness"
+        ],
+        [
+          "human_approval",
+          "Human Approval Coordinator",
+          "Bind approval to exact immutable asset and metadata hashes",
+          [
+            "cinematic_inspector",
+            "motion_inspector",
+            "visual_continuity_inspector",
+            "audio_inspector",
+            "copyright_inspector",
+            "seo_agent"
+          ],
+          [
+            "approval.request"
+          ],
+          "approval_hash_binding"
+        ],
+        [
+          "youtube_publisher",
+          "YouTube Publishing Coordinator",
+          "Prepare upload only after valid human approval and OAuth",
+          [
+            "human_approval"
+          ],
+          [
+            "youtube.publish"
+          ],
+          "approval_and_oauth_gate"
+        ],
+        [
+          "analytics_agent",
+          "Analytics Agent",
+          "Summarise available channel performance data",
+          [
+            "youtube_publisher"
+          ],
+          [
+            "analytics.read"
+          ],
+          "metric_provenance"
+        ]
+      ]
+    }
+  ]
+}
