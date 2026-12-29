@@ -47,7 +47,6 @@ jobs:
 
   agent-runtime:
     name: Workstream — agent runtime
-    if: ${{ hashFiles('tests/agent-runtime-contract.mjs') != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -55,11 +54,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node tests/agent-runtime-contract.mjs
+      - name: Run agent runtime contract when available
+        if: hashFiles('tests/agent-runtime-contract.mjs') != ''
+        run: node tests/agent-runtime-contract.mjs
 
   ai-departments:
     name: Workstream — AI departments UI
-    if: ${{ hashFiles('tests/ai-departments-contract.mjs') != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -67,7 +67,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: node tests/ai-departments-contract.mjs
+      - name: Run AI departments contract when available
+        if: hashFiles('tests/ai-departments-contract.mjs') != ''
+        run: node tests/ai-departments-contract.mjs
 
   master-gate:
     name: Master gate — all available workstreams
