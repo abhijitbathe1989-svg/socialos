@@ -70,7 +70,10 @@ Deno.serve(async (req: Request) => {
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
   const url = Deno.env.get("SUPABASE_URL") || "";
   const supplied = req.headers.get("x-socialos-worker-secret") || "";
-  if (!workerSecret || !serviceKey || !url || !safeEqual(supplied, workerSecret)) return json({ error: "Unauthorized" }, 401);
+  const authorization = req.headers.get("Authorization") || "";
+  if (!workerSecret || !serviceKey || !url || authorization !== "Bearer " + serviceKey || !safeEqual(supplied, workerSecret)) {
+    return json({ error: "Unauthorized" }, 401);
+  }
 
   let batchSize = 3;
   try {
@@ -90,11 +93,12 @@ Deno.serve(async (req: Request) => {
   });
   if (claimError) return json({ error: "Could not claim agent tasks" }, 503);
 
-  const results: Array<{ id: string; status: string }> = [];
-  for (const task of (tasks || []) as Task[]) {
+  // The claim RPC caps the batch at five. Independent tasks execute concurrently,
+  // while each task can only complete/retry its own still-valid worker lease.
+  const results = await Promise.all((tasks || []).map(async (task: Task) => {
     try {
       const result = await executeTask(db, task);
-      const { error } = await db.from("agent_tasks").update({
+      const { data: completed, error } = await db.from("agent_tasks").update({
         status: "succeeded",
         result_json: result,
         last_error: null,
@@ -102,13 +106,14 @@ Deno.serve(async (req: Request) => {
         lease_expires_at: null,
         completed_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
-      }).eq("id", task.id).eq("status", "running").eq("locked_by", workerId);
+      }).eq("id", task.id).eq("status", "running").eq("locked_by", workerId).select("id").maybeSingle();
       if (error) throw new Error("task_result_persist_failed");
-      results.push({ id: task.id, status: "succeeded" });
+      if (!completed) return { id: task.id, status: "lease_lost" };
+      return { id: task.id, status: "succeeded" };
     } catch (error) {
       const retry = task.attempt_count < task.max_attempts;
       const message = error instanceof Error ? error.message.slice(0, 240) : "task_failed";
-      await db.from("agent_tasks").update({
+      const { data: updated, error: updateError } = await db.from("agent_tasks").update({
         status: retry ? "queued" : "failed",
         available_at: new Date(Date.now() + Math.min(300, 15 * task.attempt_count) * 1000).toISOString(),
         last_error: message,
@@ -116,9 +121,11 @@ Deno.serve(async (req: Request) => {
         lease_expires_at: null,
         completed_at: retry ? null : new Date().toISOString(),
         updated_at: new Date().toISOString(),
-      }).eq("id", task.id).eq("status", "running").eq("locked_by", workerId);
-      results.push({ id: task.id, status: retry ? "retry_scheduled" : "failed" });
+      }).eq("id", task.id).eq("status", "running").eq("locked_by", workerId).select("id").maybeSingle();
+      if (updateError || !updated) return { id: task.id, status: "lease_lost" };
+      return { id: task.id, status: retry ? "retry_scheduled" : "failed" };
     }
-  }
-  return json({ worker_id: workerId, claimed: (tasks || []).length, results, ai_provider_calls: 0 });
+  }));
+
+  return json({ worker_id: workerId, claimed: (tasks || []).length, results, ai_provider_calls: 0, max_parallel_tasks: batchSize });
 });
