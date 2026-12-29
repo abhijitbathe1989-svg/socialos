@@ -1,0 +1,34 @@
+name: SocialOS agency security contracts
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: socialos-agency-contracts-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  agency-contracts:
+    name: Agency publishing security contracts
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run agency publishing contracts when present
+        shell: bash
+        run: |
+          if [ -f tests/agency-publishing-contract.mjs ]; then
+            node tests/agency-publishing-contract.mjs
+          else
+            echo "Agency contract suite is not present on this ref; this workflow will execute it on PRs that add the suite."
+          fi
