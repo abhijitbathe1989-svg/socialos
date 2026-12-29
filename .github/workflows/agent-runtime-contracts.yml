@@ -1,0 +1,29 @@
+name: Agent Runtime Contracts
+
+on:
+  pull_request:
+    paths:
+      - "supabase/functions/socialos-agent-enqueue/**"
+      - "supabase/functions/socialos-agent-worker/**"
+      - "tests/agent-runtime-contract.mjs"
+      - ".github/workflows/agent-runtime-contracts.yml"
+  push:
+    branches: [main]
+    paths:
+      - "supabase/functions/socialos-agent-enqueue/**"
+      - "supabase/functions/socialos-agent-worker/**"
+      - "tests/agent-runtime-contract.mjs"
+      - ".github/workflows/agent-runtime-contracts.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tests/agent-runtime-contract.mjs
