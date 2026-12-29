@@ -1,0 +1,29 @@
+name: AI Departments Dashboard Contracts
+
+on:
+  pull_request:
+    paths:
+      - "web/ai-departments.html"
+      - "supabase/functions/socialos-agent-status/**"
+      - "tests/ai-departments-dashboard-contract.mjs"
+      - ".github/workflows/ai-departments-dashboard.yml"
+  push:
+    branches: [main]
+    paths:
+      - "web/ai-departments.html"
+      - "supabase/functions/socialos-agent-status/**"
+      - "tests/ai-departments-dashboard-contract.mjs"
+      - ".github/workflows/ai-departments-dashboard.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tests/ai-departments-dashboard-contract.mjs
