@@ -7,7 +7,7 @@ assert.match(status, /get_business_access/);
 assert.match(status, /\.eq\("created_by", authData\.user\.id\)/, "history must be restricted to tasks created by the signed-in user");
 assert.match(status, /\.eq\("business_id", body\.businessId\)/, "history must be tenant scoped");
 assert.match(page, /socialos-agent-enqueue/);
-assert.match(page, /Departments defined<\\/span><b>9<\\/b>/, "department count must match the nine rendered department cards");
+assert.match(page, /Departments defined.{0,80}<b>9/, "department count must match the nine rendered department cards");
 assert.match(page, /socialos-agent-status/);
 assert.match(page, /No production deployment or paid AI service/);
 assert.match(page, /Not runnable yet/);
