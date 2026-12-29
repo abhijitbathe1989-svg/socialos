@@ -1,0 +1,99 @@
+name: SocialOS Master Operations Autopilot
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      execution_mode:
+        description: "Read-only validation mode. Production actions are never run by this workflow."
+        required: true
+        default: "safe_validation"
+        type: choice
+        options:
+          - safe_validation
+
+permissions:
+  contents: read
+
+concurrency:
+  group: socialos-master-ops-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static-smoke:
+    name: Workstream — frontend and navigation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node tests/static-smoke.mjs
+
+  integration-security:
+    name: Workstream — integration and security contracts
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node tests/integration-contracts.mjs
+
+  agent-runtime:
+    name: Workstream — agent runtime
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run agent runtime contract when available
+        if: hashFiles('tests/agent-runtime-contract.mjs') != ''
+        run: node tests/agent-runtime-contract.mjs
+
+  ai-departments:
+    name: Workstream — AI departments UI
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run AI departments contract when available
+        if: hashFiles('tests/ai-departments-dashboard-contract.mjs') != ''
+        run: node tests/ai-departments-dashboard-contract.mjs
+
+  master-gate:
+    name: Master gate — all available workstreams
+    if: ${{ always() }}
+    needs:
+      - static-smoke
+      - integration-security
+      - agent-runtime
+      - ai-departments
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require every executed workstream to pass
+        env:
+          STATIC_RESULT: ${{ needs.static-smoke.result }}
+          INTEGRATION_RESULT: ${{ needs.integration-security.result }}
+          AGENT_RESULT: ${{ needs.agent-runtime.result }}
+          DEPARTMENTS_RESULT: ${{ needs.ai-departments.result }}
+        run: |
+          set -euo pipefail
+          for result in "$STATIC_RESULT" "$INTEGRATION_RESULT" "$AGENT_RESULT" "$DEPARTMENTS_RESULT"; do
+            if [ "$result" != "success" ] && [ "$result" != "skipped" ]; then
+              echo "Master gate blocked: workstream result=$result"
+              exit 1
+            fi
+          done
+          echo "Master gate passed: every available safe-validation workstream succeeded."
