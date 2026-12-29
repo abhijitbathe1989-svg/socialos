@@ -59,4 +59,12 @@ for (const token of ["social_content_posts", "socialos_approve_content_post", "s
 }
 assert.ok(contentGenerator.includes("OPENAI_API_KEY"), "content generator must use a server-side provider secret");
 assert.ok(contentGenerator.includes("get_business_access"), "content generator must enforce business membership");
+
+const contentGenerator = read("supabase/functions/socialos-content-generate/index.ts");
+assert.ok(contentGenerator.includes("AI_GENERATION_ENABLED = false"), "AI generation must remain disabled until quotas and hard spend limits exist");
+assert.ok(contentGenerator.includes("APP_ORIGINS") && contentGenerator.includes("Vary"), "AI generation must use an explicit CORS origin allow-list");
+assert.ok(contentGenerator.includes("16_384"), "AI generation request body must be bounded");
+assert.ok(contentGenerator.indexOf("if (!AI_GENERATION_ENABLED)") < contentGenerator.indexOf('Deno.env.get("OPENAI_API_KEY")'), "AI hard stop must run before provider key access");
+assert.ok(contentGenerator.indexOf("if (!AI_GENERATION_ENABLED)") < contentGenerator.indexOf('fetch("https://api.openai.com'), "AI hard stop must run before provider invocation");
+
 console.log(`Integration/security contract checks passed: queue controls, AI architecture, website preview, test-only billing and ${files.length} browser assets scanned.`);
