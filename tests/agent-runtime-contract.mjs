@@ -17,6 +17,7 @@ assert.match(worker, /claim_agent_tasks/, "worker must use the atomic queue clai
 assert.match(worker, /Promise\.all\(/, "independent tasks in a claimed batch must execute concurrently");
 assert.match(worker, /batchSize = Math\.min\(Math\.max\(body\.batchSize, 1\), 5\)/, "parallelism must remain bounded to five tasks per invocation");
 assert.match(worker, /eq\("locked_by", workerId\)/, "worker must only complete its own lease");
+assert.match(worker, /gt\("lease_expires_at", new Date\(\)\.toISOString\(\)\)/, "worker must not complete or retry a task after its lease expires");
 assert.match(worker, /status: "lease_lost"/, "a task whose lease is no longer owned must not be reported as completed");
 assert.match(worker, /unsupported_task_type/, "unknown task types must fail closed");
 assert.match(worker, /ai_provider_calls: 0/, "v1 must not invoke paid AI providers");
