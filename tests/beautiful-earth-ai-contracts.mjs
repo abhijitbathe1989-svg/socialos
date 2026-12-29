@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 const registry = JSON.parse(fs.readFileSync("config/beautiful-earth-ai/agent-registry.json", "utf8"));
 const migration = fs.readFileSync("supabase/migrations/20261225090000_beautiful_earth_ai_production_foundation.sql", "utf8").toLowerCase();
 const docs = fs.readFileSync("docs/BEAUTIFUL_EARTH_AI_IMPLEMENTATION.md", "utf8");
+assert.doesNotMatch(migration, /(?<!\')\[[^\]\n]*\]::jsonb/, "JSON array literals cast to jsonb must be quoted SQL strings");
 
 const agents = registry.teams.flatMap((team) => team.agents);
 assert.equal(agents.length, 49, "expected all registered specialist roles");
