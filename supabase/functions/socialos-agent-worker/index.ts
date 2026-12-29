@@ -106,7 +106,7 @@ Deno.serve(async (req: Request) => {
         lease_expires_at: null,
         completed_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
-      }).eq("id", task.id).eq("status", "running").eq("locked_by", workerId).select("id").maybeSingle();
+      }).eq("id", task.id).eq("status", "running").eq("locked_by", workerId).gt("lease_expires_at", new Date().toISOString()).select("id").maybeSingle();
       if (error) throw new Error("task_result_persist_failed");
       if (!completed) return { id: task.id, status: "lease_lost" };
       return { id: task.id, status: "succeeded" };
@@ -121,7 +121,7 @@ Deno.serve(async (req: Request) => {
         lease_expires_at: null,
         completed_at: retry ? null : new Date().toISOString(),
         updated_at: new Date().toISOString(),
-      }).eq("id", task.id).eq("status", "running").eq("locked_by", workerId).select("id").maybeSingle();
+      }).eq("id", task.id).eq("status", "running").eq("locked_by", workerId).gt("lease_expires_at", new Date().toISOString()).select("id").maybeSingle();
       if (updateError || !updated) return { id: task.id, status: "lease_lost" };
       return { id: task.id, status: retry ? "retry_scheduled" : "failed" };
     }
