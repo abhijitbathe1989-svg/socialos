@@ -12,10 +12,14 @@ assert.match(enqueue, /marketing\.campaign_snapshot/);
 assert.match(enqueue, /executive\.department_manifest/);
 assert.match(enqueue, /\.in\("status", \["queued", "running"\]\)/, "enqueue must enforce a workspace queue cap");
 assert.match(worker, /SOCIALOS_AGENT_WORKER_SECRET/, "worker must require a private worker secret");
+assert.match(worker, /Authorization.*serviceKey/, "worker must require the service-role bearer credential as well as the private secret");
 assert.match(worker, /claim_agent_tasks/, "worker must use the atomic queue claim function");
+assert.match(worker, /Promise\.all\(/, "independent tasks in a claimed batch must execute concurrently");
+assert.match(worker, /batchSize = Math\.min\(Math\.max\(body\.batchSize, 1\), 5\)/, "parallelism must remain bounded to five tasks per invocation");
 assert.match(worker, /eq\("locked_by", workerId\)/, "worker must only complete its own lease");
+assert.match(worker, /status: "lease_lost"/, "a task whose lease is no longer owned must not be reported as completed");
 assert.match(worker, /unsupported_task_type/, "unknown task types must fail closed");
 assert.match(worker, /ai_provider_calls: 0/, "v1 must not invoke paid AI providers");
 assert.doesNotMatch(worker, /https:\/\/api\.openai\.com/, "v1 must not call external AI APIs");
 
-console.log("SocialOS agent runtime contract passed.");
+console.log("SocialOS agent runtime contract passed: tenant auth, service-role worker auth, bounded parallel execution, lease ownership and zero AI-provider calls.");
