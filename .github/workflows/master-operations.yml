@@ -68,8 +68,8 @@ jobs:
         with:
           node-version: 20
       - name: Run AI departments contract when available
-        if: hashFiles('tests/ai-departments-contract.mjs') != ''
-        run: node tests/ai-departments-contract.mjs
+        if: hashFiles('tests/ai-departments-dashboard-contract.mjs') != ''
+        run: node tests/ai-departments-dashboard-contract.mjs
 
   master-gate:
     name: Master gate — all available workstreams
