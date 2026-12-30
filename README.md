@@ -25,6 +25,7 @@ The current application remains an organic-first revenue workspace for local ser
 - Durable agent task queue foundation with tenant-scoped jobs, idempotency keys, retry limits, expiring worker leases and atomic service-role-only claiming
 - Security workspace with audit-event review and integration inventory
 - Global real-estate marketplace foundation with country/city metadata, local currencies, sale/rent inventory, market-specific compliance references, provider directory, verification workflow and property pipeline
+- Separate public RERA project register at `/rera-projects.html`, backed by a signed-in, rate-bounded importer for the free reale.in CC BY 4.0 feed. RERA projects are not sale/rent listings; current feed coverage excludes Maharashtra. Live resale/rental inventory still requires owner/agent submissions or licensed partner feeds.
 - Enterprise Command Centre for global operations, finance, sales, marketing, tasks, AI run history, approvals, team and geographic catalogue
 - Global service taxonomy spanning finance, banking, lending, insurance, accounting, investment, real estate, property management, construction, healthcare, education, commerce, technology, logistics, travel, food, agriculture, energy and professional services
 
